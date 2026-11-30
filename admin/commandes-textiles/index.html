@@ -67,6 +67,7 @@ canvas{display:block;width:100%;height:100%}
 .ss-search label{flex:1}
 .ss-results{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;max-height:240px;overflow:auto}
 .ss-results button{font-size:.875rem;text-align:left;overflow-wrap:anywhere}
+.ss-results small{display:block;margin-top:2px;color:var(--muted);font-weight:400}
 .file-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
 .file-forms form{display:grid;gap:8px;align-content:start}
 .file-forms button{justify-self:start}
@@ -159,6 +160,7 @@ const garmentFields = [
   ['type','Style',['T-shirt','T-shirt manches longues','Crewneck (col rond)','Hoodie (coton ouaté à capuchon)','Hoodie à fermeture éclair','Polo','Manteau','Casquette','Tuque','Autre']],
   ['model','Marque / modèle / code'],['color','Couleur'],['variant','Coupe / collection']
 ];
+const descriptionField = ['description','Description du produit','textarea','full'];
 const detailFields = [
   ['tech','Technique',['DTF','DTF puff','Broderie','Vinyle','Sérigraphie','Sublimation','Autre']],
   ['art','Nom du visuel / fichier'],['width','Largeur (po)'],['height','Hauteur (po)'],
@@ -397,7 +399,7 @@ function renderPlacement(section,item) {
   });
   section.append(views,list,details);
 }
-function supplierPicker(modelInput) {
+function supplierPicker(modelInput, descriptionInput) {
   const picker = node('details','ss-picker');
   const summary = node('summary',null,'Rechercher dans le catalogue S&S Canada');
   const form = node('form','ss-search');
@@ -443,7 +445,12 @@ function supplierPicker(modelInput) {
         const name = style.brand + ' ' + style.model;
         const option = node('button',null,name);
         option.type = 'button';
+        if (style.description) option.append(node('small',null,style.description));
         option.onclick = () => {
+          if (modelInput.value !== name || !descriptionInput.value.trim()) {
+            descriptionInput.value = style.description || '';
+            descriptionInput.dispatchEvent(new Event('input'));
+          }
           modelInput.value = name;
           modelInput.dispatchEvent(new Event('input'));
           picker.open = false;
@@ -499,7 +506,10 @@ function renderGarments() {
     extras.append(field(['extraSize','Autre taille','text'],item),field(['extraQty','Quantité (autre taille)','number'],item,() => { updateTotal(); markDirty(); }),
       field(['notes','Notes sur l’article','text','wide'],item));
     quantities.append(node('h3',null,'Tailles et quantités'),sizeGrid,extras);
-    card.append(row,fields,supplierPicker(modelInput),quantities,placement);
+    const description = node('div','fields');
+    const descriptionLabel = field(descriptionField,item);
+    description.append(descriptionLabel);
+    card.append(row,fields,supplierPicker(modelInput,descriptionLabel.querySelector('textarea')),description,quantities,placement);
     holder.append(card);
     updateTotal();
     renderPlacement(placement,item);
@@ -507,10 +517,10 @@ function renderGarments() {
 }
 function printFields(fields,data, showEmpty=false) {
   const grid = node('div','print-data');
-  fields.forEach(([id,label]) => {
+  fields.forEach(([id,label,,cls]) => {
     const value = data[id];
     if (!value && !showEmpty) return;
-    const cell = node('div');
+    const cell = node('div',cls);
     cell.append(node('strong',null,label),document.createTextNode(value || '—'));
     grid.append(cell);
   });
@@ -536,7 +546,7 @@ function renderPrint() {
   state.garments.forEach((item,index) => {
     const article = node('section','print-section');
     article.append(node('h2',null,'Article '+(index+1)+' · '+item.type));
-    article.append(printFields(garmentFields.slice(1),item));
+    article.append(printFields([...garmentFields.slice(1),descriptionField],item));
     const quantity = sizes.filter(size => asNumber(item.size[size])).map(size => size+' × '+item.size[size]);
     if (asNumber(item.extraQty)) quantity.push((item.extraSize||'Autre taille')+' × '+item.extraQty);
     article.append(printFields([['quantities','Tailles et quantités'],['notes','Notes sur l’article']],{

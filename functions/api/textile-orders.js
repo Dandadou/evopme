@@ -32,7 +32,7 @@ function cleanFiche(fiche) {
     },
     garments: fiche.garments.map(item => ({
       ...strings(item, ['type','model','color','variant','extraSize','extraQty']),
-      ...strings(item, ['notes'], 3000),
+      ...strings(item, ['description','notes'], 3000),
       size: strings(item.size, sizes, 9),
       zones: Object.fromEntries(positions.filter(key => isRecord(item.zones?.[key])).map(key => [
         key,
