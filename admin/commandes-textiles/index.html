@@ -434,8 +434,11 @@ function supplierPicker(modelInput) {
       if (!response.ok || !Array.isArray(data?.styles)) {
         throw new Error(data?.error || 'Recherche S&S indisponible. Tu peux saisir le modèle à la main.');
       }
-      message.textContent = !data.styles.length ? 'Aucune marque ou aucun modèle trouvé.' :
+      const source = data.source === 'export' ? 'Export officiel S&S du ' +
+        new Intl.DateTimeFormat('fr-CA', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(data.exportDate)) + '.' : '';
+      const hint = !data.styles.length ? 'Aucune marque ou aucun modèle trouvé.' :
         data.hasMore ? '40 premiers résultats. Précise le modèle pour affiner la recherche.' : '';
+      message.textContent = [hint, source].filter(Boolean).join(' ');
       for (const style of data.styles) {
         const name = style.brand + ' ' + style.model;
         const option = node('button',null,name);
