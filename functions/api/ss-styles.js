@@ -10,16 +10,16 @@ const json = value => Response.json(value, { headers: { 'cache-control': 'no-sto
 
 function indexStyles(styles) {
   const distinct = new Map();
-  for (const { brand, model } of styles) {
+  for (const { brand, model, description } of styles) {
     if (!brand || !model || brand.length + model.length + 1 > 250) continue;
     const key = normalize(brand + ' ' + model);
-    if (!distinct.has(key)) distinct.set(key, { brand, model });
+    if (!distinct.has(key)) distinct.set(key, { brand, model, description });
   }
   return distinct;
 }
 
 const exportIndex = indexStyles(ssExport.flatMap(([brand, models]) =>
-  models.map(model => ({ brand, model }))
+  models.map(([model, description]) => ({ brand, model, description }))
 ));
 
 function results(index, terms) {
@@ -54,10 +54,13 @@ async function fetchStyles(query, account, apiKey) {
   if (!response.ok) throw new Error('http_' + response.status);
   const raw = await response.json();
   if (!Array.isArray(raw)) throw new Error('unexpected_format');
-  return indexStyles(raw.map(row => ({
-    brand: typeof row?.brandName === 'string' ? row.brandName.trim() : '',
-    model: typeof row?.styleName === 'string' ? row.styleName.trim() : ''
-  })));
+  return indexStyles(raw.map(row => {
+    const brand = typeof row?.brandName === 'string' ? row.brandName.trim() : '';
+    const model = typeof row?.styleName === 'string' ? row.styleName.trim() : '';
+    const translated = exportIndex.get(normalize(brand + ' ' + model))?.description;
+    const title = typeof row?.title === 'string' ? row.title.trim().slice(0, 300) : '';
+    return { brand, model, description: translated || title };
+  }));
 }
 
 export async function searchSSStyles(request, env) {
