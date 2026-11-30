@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fiche de commande et de production — Évolution PME</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f3f1;--muted:#c3c0bd;--border:#4f4e53;--accent:#ff9a40;--paper:#18181b;--panel:#26262a;--surface:#2e2e33;--control:#1c1c20;--hover:#3d3733;--on-accent:#181310}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{background:#0b0b0c;color:white;border-bottom:5px solid var(--accent)}
+.shell{width:min(1160px,calc(100% - 36px));margin:auto}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:21px 0}
+.logo{display:block;width:246px;max-width:100%;height:auto;border-radius:8px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.45rem,3vw,2.05rem);line-height:1.13;letter-spacing:-.045em}
+h2{font-size:1.28rem;letter-spacing:-.025em}
+h3{font-size:1rem}
+.hero h1{max-width:480px}
+main{padding:24px 0 44px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin:0 0 16px;box-shadow:0 2px 6px #0005}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.wide{grid-column:span 2}.full{grid-column:1/-1}
+label{font-size:.875rem;font-weight:650;display:block}
+input,select,textarea,button{font:inherit}
+input,select,textarea{margin-top:4px;border:1px solid #727178;background:var(--control);border-radius:8px;padding:8px 9px;width:100%;color:var(--ink);min-width:0}
+textarea{resize:vertical;min-height:58px}
+button{border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer;padding:8px 13px;font-weight:680}
+button:hover{background:var(--hover)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.primary:hover{background:#ffb16e}
+.subtle{font-size:.85rem;color:var(--muted)}
+.sizes,.placements{margin-top:19px}
+.size-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:9px}
+.size-grid label{text-align:center}
+.size-grid input{text-align:center;padding-inline:3px}
+.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:11px 0}
+.view{display:flex;flex-direction:column;align-items:center;min-width:0;padding:8px 4px;border:1px solid var(--border);border-radius:10px;background:#202024}
+.view h3{color:var(--ink);font-size:.88rem}
+.drawing{position:relative;width:min(100%,220px);aspect-ratio:200/150}
+canvas{display:block;width:100%;height:100%}
+.point{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:29px;height:29px;padding:0;border-radius:50%;font-size:16px;line-height:1;border:1px solid var(--accent);color:var(--accent);box-shadow:0 0 0 2px #17171bb3}
+.point[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.zone-list{display:flex;flex-wrap:wrap;gap:6px}
+.zone{font-size:.78rem;padding:5px 8px}
+.zone[aria-pressed=true]{background:#4b3123;border-color:var(--accent);color:#ffb471}
+.detail{margin-top:9px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px}
+.detail .fields{margin-top:5px}
+.toolbar{margin-bottom:16px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#printed{display:none}
+[hidden]{display:none!important}
+.back{color:var(--accent);font-size:.9rem;font-weight:700}
+.history-search{display:flex;gap:8px;align-items:end;margin:12px 0}
+.history-search label{flex:1}
+.history-list{list-style:none;padding:0;margin:0}
+.history-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.history-list li div{min-width:0}
+.history-list p{font-size:.85rem;color:var(--muted)}
+.history-list .actions{flex-shrink:0}
+.pagination{display:flex;gap:8px;margin-top:10px}
+#save-status{min-height:1.45em;margin:0 0 12px}
+#save-status[data-error=true]{color:#ffad83}
+@media(max-width:520px){.history-list li{align-items:flex-start;flex-direction:column;gap:6px}}
+@media(max-width:720px){.fields,.views{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{align-items:flex-start;flex-direction:column}.logo{width:190px}.card{padding:15px}.shell{width:calc(100% - 24px)}}
+@media(max-width:520px){.point{width:24px;height:24px}}
+@page{size:letter;margin:11mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:white;color:#212124;font-size:10pt}
+ header,main{display:none!important}
+ #printed{display:block}
+ .print-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #be5715;padding-bottom:7px;margin-bottom:10px}
+ .print-head .logo{width:175px}
+ .print-head h1{font-size:16pt}
+ .print-section{margin:12px 0}
+ .print-section h2{font-size:12pt;margin:0 0 5px}
+ .print-data{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}
+ .print-data div{border-bottom:1px solid #b7b7ba;padding:2px 0;overflow-wrap:anywhere;white-space:pre-wrap;break-inside:avoid}
+ .print-data strong{display:block;font-size:8pt}
+ .print-table{width:100%;border-collapse:collapse}
+ .print-table th,.print-table td{text-align:left;padding:4px 5px;border:1px solid #aaaab0;overflow-wrap:anywhere;white-space:pre-wrap}
+ .print-table th{font-size:8pt}
+ .print-table tr{break-inside:avoid}
+ .print-table thead{display:table-header-group}
+ .print-views{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;break-inside:avoid;margin:6px 0}
+ .print-views figure{margin:0;text-align:center;border:1px solid #aaaab0;border-radius:5px}
+ .print-views img{display:block;width:100%;max-width:145px;margin:auto}
+ .print-views figcaption{font-size:8pt;font-weight:650}
+ .print-section h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="shell hero"><img class="logo" alt="Évolution PME — Créateur de marques" src="/assets/signature%20courriel1.PNG"><div><a class="back" href="/admin/">Retour à l’administration</a><h1>Commandes textiles</h1></div></div></header>
+<main class="shell">
+  <p class="subtle" id="save-status" role="status">Chargement des commandes…</p>
+  <section class="card" id="history" hidden>
+    <div class="row"><h2>Historique des commandes</h2><button id="new" type="button">+ Nouvelle fiche</button></div>
+    <form class="history-search" id="search"><label>Client ou numéro de commande<input type="search" name="q" maxlength="250"></label><button>Rechercher</button></form>
+    <ul class="history-list" id="history-list"></ul>
+    <div class="pagination"><button id="previous" type="button" hidden>Précédent</button><button id="next" type="button" hidden>Suivant</button></div>
+  </section>
+  <div id="editor" hidden>
+  <div class="row toolbar"><h2 id="editor-title">Nouvelle fiche</h2><div class="actions"><button id="print" type="button">Imprimer / enregistrer en PDF</button><button id="save" type="button" class="primary">Enregistrer la fiche</button></div></div>
+  <section class="card"><h2>Commande</h2><div id="order" class="fields"></div></section>
+  <div id="garments"></div>
+  <div class="toolbar"><button id="add" type="button">+ Ajouter un article</button></div>
+  <section class="card"><h2>Approbation et suivi</h2><div id="approval" class="fields"></div></section>
+  </div>
+</main>
+<div id="printed"></div>
+<script>
+'use strict';
+const endpoint = '/api/cms/textile-orders';
+const orderFields = [
+  ['number','N° de commande'],['client','Client / entreprise'],['contact','Personne-ressource'],['email','Courriel / téléphone'],
+  ['supplier','Fournisseur'],['supplierRef','Réf. fournisseur / bon de commande'],['date','Date de commande','date'],['due','Date promise','date']
+];
+const approvalFields = [
+  ['status','Statut de l’épreuve',['À soumettre','En attente','Approuvée','Corrections demandées']],
+  ['revision','Version de l’épreuve'],['approvedBy','Approuvé par'],['approvedOn','Date d’approbation','date'],
+  ['production','Suivi de production',['À planifier','En production','Prête','Livrée']],
+  ['instructions','Notes / livraison','textarea','full']
+];
+const garmentFields = [
+  ['type','Style',['T-shirt','T-shirt manches longues','Crewneck (col rond)','Hoodie (coton ouaté à capuchon)','Hoodie à fermeture éclair','Polo','Manteau','Casquette','Tuque','Autre']],
+  ['model','Marque / modèle / code'],['color','Couleur'],['variant','Coupe / collection']
+];
+const detailFields = [
+  ['tech','Technique',['DTF','DTF puff','Broderie','Vinyle','Sérigraphie','Sublimation','Autre']],
+  ['art','Nom du visuel / fichier'],['width','Largeur (po)'],['height','Hauteur (po)'],
+  ['note','Distance à la couture, alignement ou autre instruction','textarea','full']
+];
+const sizes = ['TP','P','M','G','TG','2TG','3TG','4TG','5TG','Unique'];
+const newGarment = () => ({type:'T-shirt',size:{},zones:{}});
+const fresh = () => ({order:{},approval:{status:'À soumettre',production:'À planifier'},garments:[newGarment()]});
+let state = fresh();
+let currentId;
+let version;
+let dirty = false;
+let busy = false;
+let search = '';
+let page = 0;
+const find = (selector) => document.querySelector(selector);
+function node(tag, cls, content) {
+  const item = document.createElement(tag);
+  if (cls) item.className = cls;
+  if (content !== undefined) item.textContent = content;
+  return item;
+}
+function status(message, isError = false) {
+  const target = find('#save-status');
+  target.textContent = message;
+  target.dataset.error = String(isError);
+}
+function markDirty() {
+  dirty = true;
+  status('Modifications à enregistrer.');
+}
+function field([id,label,type='text',cls], object, update=markDirty) {
+  const wrap = node('label',cls,label);
+  let control;
+  if (Array.isArray(type)) {
+    control = node('select');
+    if (id === 'tech') control.append(new Option('Choisir…',''));
+    type.forEach(value => control.append(new Option(value,value)));
+  } else if (type === 'textarea') {
+    control = node('textarea');
+  } else {
+    control = node('input');
+    control.type = type;
+    if (type === 'number') {
+      control.min = '0';
+      control.step = '1';
+      control.max = '999999999';
+      control.inputMode = 'numeric';
+    }
+  }
+  if (type !== 'number' && control.tagName === 'INPUT') control.maxLength = 250;
+  if (type === 'textarea') control.maxLength = 3000;
+  if (object[id] !== undefined) control.value = object[id];
+  control.addEventListener('input', () => {
+    object[id] = control.value;
+    update();
+  });
+  wrap.append(control);
+  return wrap;
+}
+const zone = (id,label,x,y) => ({id,label,x,y});
+function getViews(type) {
+  if (type === 'Casquette') return [
+    ['Devant',[zone('cap_front','Devant · centre',100,75)]],
+    ['Dos',[zone('cap_back','Dos · au-dessus de l’ouverture',100,72)]],
+    ['Côté gauche',[zone('cap_left','Panneau gauche',101,78)]],
+    ['Côté droit',[zone('cap_right','Panneau droit',99,78)]]
+  ];
+  if (type === 'Tuque') return [
+    ['Devant',[zone('beanie_front','Revers · devant',100,119)]],
+    ['Dos',[zone('beanie_back','Revers · dos',100,119)]],
+    ['Côté gauche',[zone('beanie_left','Revers · côté gauche',100,119)]],
+    ['Côté droit',[zone('beanie_right','Revers · côté droit',100,119)]]
+  ];
+  const front = [zone('chest_r','Poitrine droite',72,62),zone('chest_l','Poitrine gauche',128,62),zone('chest','Devant · centre',100,91)];
+  const back = [
+    ...(type.startsWith('Hoodie') ? [zone('hood','Capuchon',100,32),zone('under_hood','Dos · sous le capuchon',100,63)]
+      : [zone('nape','Dos · nuque',100,47)]),
+    zone('back','Dos · centre',100,91),zone('back_low','Dos · bas',100,122)
+  ];
+  const long = isLong(type);
+  const sleeve = (side,name) => [
+    zone('sleeve_'+side,'Manche '+name+' · haut',100,58),
+    ...(long ? [zone('forearm_'+side,'Manche '+name+' · avant-bras',100,94),zone('cuff_'+side,'Manche '+name+' · poignet',100,124)] : [])
+  ];
+  return [['Devant',front],['Dos',back],['Côté gauche',sleeve('l','gauche')],['Côté droit',sleeve('r','droite')]];
+}
+const isLong = type => /longues|Crewneck|Hoodie|Manteau/.test(type);
+function draw(type,index, selected=null) {
+  const canvas = node('canvas');
+  canvas.width=600;
+  canvas.height=450;
+  canvas.setAttribute('aria-hidden','true');
+  const c = canvas.getContext('2d');
+  c.scale(3,3);
+  c.lineJoin='round';
+  c.lineCap='round';
+  const part = (d,fill='#ededf0',stroke='#525259') => {
+    const path = new Path2D(d);
+    if (fill) { c.fillStyle=fill; c.fill(path); }
+    c.strokeStyle=stroke;
+    c.lineWidth=1.55;
+    c.stroke(path);
+  };
+  const seam = d => part(d,null,'#82828a');
+  const long = isLong(type);
+  const hoodie = type.startsWith('Hoodie');
+  const jacket = type==='Manteau' || type.includes('fermeture');
+  const side = index > 1;
+  c.save();
+  if (index===3) { c.translate(200,0); c.scale(-1,1); }
+  if (type==='Casquette') {
+    if (index===0) {
+      part('M46 102 Q43 45 91 37 Q103 32 120 38 Q155 47 156 103Z');
+      seam('M100 38 Q83 67 89 103 M105 38 Q126 72 119 103 M49 95 Q100 105 153 95');
+      part('M46 101 Q100 98 156 101 Q181 108 173 115 Q101 129 29 115 Q24 108 46 101Z','#d1d1d6');
+    } else if (index===1) {
+      part('M45 104 Q44 45 89 38 Q103 32 119 39 Q156 47 155 104 H124 Q123 82 100 83 Q77 82 76 104Z');
+      seam('M100 40 V82 M50 97 H77 M124 97 H151');
+      part('M77 99 H125 V107 H77Z','#d1d1d6');
+    } else {
+      part('M48 102 Q48 53 82 43 Q131 32 148 68 Q153 80 153 101Z');
+      seam('M82 44 Q104 62 109 101 M54 95 H151');
+      part('M115 101 L153 98 Q186 106 181 113 L119 113 Q91 108 115 101Z','#d1d1d6');
+    }
+  } else if (type==='Tuque') {
+    part('M51 108 Q45 87 57 53 Q70 22 98 23 Q129 21 143 52 Q155 87 148 109Z');
+    seam('M77 105 Q68 58 91 27 M99 106 V27 M120 105 Q129 58 109 27');
+    part('M48 104 Q100 108 152 104 V131 Q100 138 48 131Z','#c7c7ce');
+    seam('M54 110 V128 M64 111 V129 M75 112 V130 M125 112 V130 M137 111 V129 M146 110 V128');
+  } else if (side) {
+    part('M73 34 L93 24 L116 30 L127 52 L140 127 Q99 136 64 128 L69 67Z');
+    if (hoodie) part('M77 38 Q71 15 100 13 Q124 14 125 38 L111 48Z','#d0d0d6');
+    part(long
+      ? 'M85 44 Q103 32 115 47 Q120 60 116 84 L114 131 Q103 136 89 132 L84 79 Q80 58 85 44Z'
+      : 'M82 47 Q100 35 115 46 L122 76 Q102 85 80 77Z');
+    seam(long ? 'M89 123 Q101 127 114 123 M65 122 Q73 124 86 123 M117 124 L137 121' : 'M82 71 Q100 78 119 70 M69 122 Q103 128 137 120');
+  } else {
+    part(long
+      ? 'M72 31 L88 25 H112 L128 31 L150 45 L166 120 L146 125 L130 72 L134 134 H66 L70 72 L54 125 L34 120 L50 45Z'
+      : 'M74 32 L88 26 H112 L126 32 L150 43 L167 68 L143 82 L130 68 L134 133 H66 L70 68 L57 82 L33 68 L50 43Z');
+    seam(long ? 'M39 112 L56 118 M144 118 L162 112 M67 125 H133' : 'M38 63 L59 76 M141 76 L162 63 M67 126 H133');
+    seam('M74 33 Q65 50 70 67 M126 33 Q135 50 130 67');
+    if (hoodie) {
+      part(index===0
+        ? 'M77 42 Q74 13 99 12 Q125 13 123 41 L100 48Z'
+        : 'M76 42 Q71 14 100 12 Q129 14 124 41 Q100 60 76 42Z','#d2d2d8');
+      if (index===0) seam('M83 36 Q100 19 117 36 M91 44 L87 61 M109 44 L112 61');
+    } else if (type==='Polo' || type==='Manteau') {
+      part(index===0 ? 'M83 27 L91 22 H109 L117 27 L112 44 L100 35 L88 44Z' : 'M83 27 L89 22 H111 L117 27 Q100 36 83 27Z','#d2d2d8');
+      if (index===0 && type==='Polo') seam('M100 36 V55');
+    } else {
+      part(index===0 ? 'M86 26 H114 Q110 43 100 43 Q90 43 86 26Z' : 'M86 26 H114 Q108 35 100 35 Q92 35 86 26Z','#d2d2d8');
+    }
+    if (index===0 && hoodie && !jacket) seam('M86 105 H114 L121 121 H79Z');
+    if (index===0 && jacket) seam('M100 42 V132 M77 101 L83 115 M123 101 L117 115');
+  }
+  c.restore();
+  if (selected) selected.forEach(position => {
+    c.fillStyle='#fff';
+    c.strokeStyle='#be5715';
+    c.lineWidth=1.7;
+    c.beginPath();
+    c.arc(position.x,position.y,9.3,0,Math.PI*2);
+    c.fill();
+    c.stroke();
+    c.fillStyle='#803609';
+    c.font='bold 10px sans-serif';
+    c.textAlign='center';
+    c.textBaseline='middle';
+    c.fillText(position.number,position.x,position.y+.5);
+  });
+  return canvas;
+}
+function asNumber(value) {
+  return /^\d+$/.test(String(value ?? '')) ? Number(value) : 0;
+}
+function garmentTotal(item) {
+  return sizes.reduce((total,size) => total + asNumber(item.size[size]), asNumber(item.extraQty));
+}
+function renderPlacement(section,item) {
+  section.replaceChildren();
+  section.append(node('h3',null,'Emplacements du visuel'));
+  section.append(node('p','subtle','Coche les zones sur les vues ou dans la liste. La gauche et la droite sont celles de la personne qui porte l’article.'));
+  const views = node('div','views');
+  const list = node('div','zone-list');
+  const details = node('div');
+  function toggle(position) {
+    if (Object.hasOwn(item.zones,position.id)) {
+      delete item.zones[position.id];
+    } else {
+      item.zones[position.id] = {};
+    }
+    markDirty();
+    renderPlacement(section,item);
+    [...section.querySelectorAll('button')].find(btn => btn.dataset.focusKey === position.focusKey)?.focus();
+  }
+  const viewList = getViews(item.type);
+  viewList.forEach(([name,positions],index) => {
+    const view = node('div','view');
+    view.append(node('h3',null,name));
+    const drawing = node('div','drawing');
+    drawing.append(draw(item.type,index));
+    positions.forEach(position => {
+      const active = Object.hasOwn(item.zones,position.id);
+      const point = node('button','point',active?'✓':'+');
+      point.type='button';
+      point.style.left = position.x / 2+'%';
+      point.style.top = position.y / 1.5+'%';
+      point.title=position.label;
+      point.setAttribute('aria-label',position.label);
+      point.setAttribute('aria-pressed',active);
+      point.dataset.focusKey='point-'+position.id;
+      point.onclick=() => toggle({...position,focusKey:point.dataset.focusKey});
+      drawing.append(point);
+      const chip = node('button','zone',(active?'✓ ':'+ ')+position.label);
+      chip.type='button';
+      chip.dataset.focusKey='zone-'+position.id;
+      chip.setAttribute('aria-pressed',active);
+      chip.onclick=() => toggle({...position,focusKey:chip.dataset.focusKey});
+      list.append(chip);
+      if (active) {
+        const detail = node('div','detail');
+        detail.append(node('h3',null,position.label));
+        const fields = node('div','fields');
+        detailFields.forEach(def => fields.append(field(def,item.zones[position.id])));
+        detail.append(fields);
+        details.append(detail);
+      }
+    });
+    view.append(drawing);
+    views.append(view);
+  });
+  section.append(views,list,details);
+}
+function renderGarments() {
+  const holder = find('#garments');
+  holder.replaceChildren();
+  state.garments.forEach((item,index) => {
+    const card = node('section','card');
+    const row = node('div','row');
+    const heading = node('h2',null,'Article '+(index+1));
+    const total = node('span','subtle');
+    const updateTotal = () => { total.textContent = 'Quantité totale · '+garmentTotal(item); };
+    row.append(heading,total);
+    if (state.garments.length > 1) {
+      const remove = node('button',null,'Retirer cet article');
+      remove.type='button';
+      remove.onclick = () => {
+        if (!window.confirm('Retirer l’article '+(index+1)+' et ses emplacements?')) return;
+        state.garments.splice(index,1);
+        markDirty();
+        renderGarments();
+      };
+      row.append(remove);
+    }
+    const fields = node('div','fields');
+    const placement = node('div','placements');
+    garmentFields.forEach(def => fields.append(field(def,item,() => {
+      markDirty();
+      if (def[0]==='type') renderPlacement(placement,item);
+    })));
+    const quantities = node('div','sizes');
+    const sizeGrid = node('div','size-grid');
+    sizes.forEach(size => sizeGrid.append(field([size,size,'number'],item.size,() => { updateTotal(); markDirty(); })));
+    const extras = node('div','fields');
+    extras.append(field(['extraSize','Autre taille','text'],item),field(['extraQty','Quantité (autre taille)','number'],item,() => { updateTotal(); markDirty(); }),
+      field(['notes','Notes sur l’article','text','wide'],item));
+    quantities.append(node('h3',null,'Tailles et quantités'),sizeGrid,extras);
+    card.append(row,fields,quantities,placement);
+    holder.append(card);
+    updateTotal();
+    renderPlacement(placement,item);
+  });
+}
+function printFields(fields,data, showEmpty=false) {
+  const grid = node('div','print-data');
+  fields.forEach(([id,label]) => {
+    const value = data[id];
+    if (!value && !showEmpty) return;
+    const cell = node('div');
+    cell.append(node('strong',null,label),document.createTextNode(value || '—'));
+    grid.append(cell);
+  });
+  return grid;
+}
+function printTable(headings,rows) {
+  const table = node('table','print-table');
+  const header = table.createTHead().insertRow();
+  headings.forEach(col => header.append(node('th',null,col)));
+  const body = table.createTBody();
+  rows.forEach(values => {
+    const row = body.insertRow();
+    values.forEach(value => row.append(node('td',null,value)));
+  });
+  return table;
+}
+function renderPrint() {
+  const root = find('#printed');
+  root.replaceChildren();
+  const head = node('div','print-head');
+  head.append(find('header img').cloneNode(),node('h1',null,'Fiche de commande et de production'));
+  root.append(head,printFields(orderFields,state.order,true));
+  state.garments.forEach((item,index) => {
+    const article = node('section','print-section');
+    article.append(node('h2',null,'Article '+(index+1)+' · '+item.type));
+    article.append(printFields(garmentFields.slice(1),item));
+    const quantity = sizes.filter(size => asNumber(item.size[size])).map(size => size+' × '+item.size[size]);
+    if (asNumber(item.extraQty)) quantity.push((item.extraSize||'Autre taille')+' × '+item.extraQty);
+    article.append(printFields([['quantities','Tailles et quantités'],['notes','Notes sur l’article']],{
+      quantities:quantity.length ? quantity.join('  ·  ')+'  |  Total '+garmentTotal(item) : '—',notes:item.notes
+    }));
+    const images = node('div','print-views');
+    const rows = [];
+    getViews(item.type).forEach(([name,positions],viewIndex) => {
+      const chosen = [];
+      positions.filter(pos => Object.hasOwn(item.zones,pos.id)).forEach(pos => {
+        const values = item.zones[pos.id];
+        const number = rows.length+1;
+        const dimensions = [
+          values.width && 'L '+values.width+' po',
+          values.height && 'H '+values.height+' po'
+        ].filter(Boolean).join(' × ');
+        rows.push([number,pos.label,values.tech||'—',values.art||'—',dimensions||'—',values.note||'—']);
+        chosen.push({...pos,number});
+      });
+      const figure = node('figure');
+      const img = node('img');
+      img.src = draw(item.type,viewIndex,chosen).toDataURL();
+      img.alt = name;
+      figure.append(img,node('figcaption',null,name));
+      images.append(figure);
+    });
+    article.append(images);
+    if (rows.length) article.append(printTable(['Repère','Emplacement','Technique','Visuel / fichier','Dimensions','Instructions'],rows));
+    else article.append(node('p',null,'Aucun emplacement sélectionné'));
+    root.append(article);
+  });
+  const approval = node('section','print-section');
+  approval.append(node('h2',null,'Approbation et suivi'),printFields(approvalFields,state.approval,true));
+  root.append(approval);
+}
+function render() {
+  find('#order').replaceChildren(...orderFields.map(def => field(def,state.order)));
+  find('#approval').replaceChildren(...approvalFields.map(def => field(def,state.approval)));
+  renderGarments();
+}
+async function request(path = '', options = {}) {
+  const response = await fetch(endpoint + path, {
+    ...options,
+    headers: { accept: 'application/json', ...options.headers },
+    cache: 'no-store'
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(data?.error || 'Impossible de joindre les commandes textiles. Vérifie ta connexion à l’administration.');
+  }
+  return data;
+}
+
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  find('#history').inert = true;
+  find('#editor').inert = true;
+  try {
+    await action();
+  } catch (error) {
+    status(error.message, true);
+  } finally {
+    busy = false;
+    find('#history').inert = false;
+    find('#editor').inert = false;
+  }
+}
+
+function canLeave() {
+  return !dirty || window.confirm('Quitter cette fiche sans enregistrer les modifications?');
+}
+
+function openEditor(fiche, id, savedVersion) {
+  state = fiche;
+  currentId = id || crypto.randomUUID();
+  version = savedVersion;
+  dirty = false;
+  render();
+  find('#editor-title').textContent = version ? 'Modifier la fiche' : 'Nouvelle fiche';
+  find('#editor').hidden = false;
+}
+
+function historyButton(label, action) {
+  const button = node('button', null, label);
+  button.type = 'button';
+  button.onclick = action;
+  return button;
+}
+
+function openSaved(id, duplicate = false) {
+  if (!canLeave()) return;
+  run(async () => {
+    const saved = await request('/' + id);
+    if (duplicate) {
+      const copy = saved.fiche;
+      for (const field of ['number','date','due','supplierRef']) delete copy.order[field];
+      copy.approval = fresh().approval;
+      openEditor(copy);
+      markDirty();
+      status('Copie prête. Inscris le nouveau numéro de commande et enregistre la fiche.');
+    } else {
+      openEditor(saved.fiche, saved.id, saved.version);
+      status('Fiche chargée.');
+    }
+    find('#editor').scrollIntoView({ block: 'start' });
+  });
+}
+
+async function loadHistory(query, targetPage) {
+  const result = await request('?' + new URLSearchParams({ q: query, page: targetPage }));
+  search = query;
+  page = targetPage;
+  const output = find('#history-list');
+  output.replaceChildren();
+  if (!result.orders.length) output.append(node('li', 'subtle', 'Aucune commande trouvée.'));
+  for (const entry of result.orders) {
+    const row = node('li');
+    const record = node('div');
+    record.append(node('strong', null, [entry.order_number, entry.client].filter(Boolean).join(' · ')));
+    const date = new Date(entry.updated_at.replace(' ', 'T') + 'Z');
+    if (!Number.isNaN(date.getTime())) record.append(node('p', null, 'Modifiée le ' + new Intl.DateTimeFormat('fr-CA', {
+      dateStyle: 'medium', timeZone: 'America/Toronto'
+    }).format(date)));
+    const actions = node('div', 'actions');
+    actions.append(historyButton('Ouvrir', () => openSaved(entry.id)), historyButton('Dupliquer', () => openSaved(entry.id, true)));
+    row.append(record, actions);
+    output.append(row);
+  }
+  find('#previous').hidden = page === 0;
+  find('#next').hidden = !result.hasMore;
+}
+
+find('#search').onsubmit = event => {
+  event.preventDefault();
+  run(() => loadHistory(find('#search input').value.trim(), 0));
+};
+find('#previous').onclick = () => run(() => loadHistory(search, page - 1));
+find('#next').onclick = () => run(() => loadHistory(search, page + 1));
+find('#add').onclick = () => {
+  if (state.garments.length >= 40) {
+    status('La fiche peut contenir jusqu’à 40 articles.', true);
+    return;
+  }
+  state.garments.push(newGarment());
+  markDirty();
+  renderGarments();
+  find('#garments').lastElementChild.querySelector('select').focus();
+};
+find('#new').onclick = () => {
+  if (!canLeave()) return;
+  openEditor(fresh());
+  status('Nouvelle fiche.');
+  find('#order input').focus();
+};
+find('#save').onclick = () => run(async () => {
+  const invalid = find('#editor').querySelector('input:invalid');
+  if (invalid) throw new Error('Vérifie les quantités. Utilise des nombres entiers positifs ou zéro.');
+  const saved = await request(version ? '/' + currentId : '', {
+    method: version ? 'PUT' : 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ id: currentId, version, fiche: state })
+  });
+  currentId = saved.id;
+  version = saved.version;
+  dirty = false;
+  find('#editor-title').textContent = 'Modifier la fiche';
+  status('Fiche enregistrée.');
+  try {
+    await loadHistory(search, page);
+  } catch {
+    status('Fiche enregistrée. L’historique n’a pas pu être actualisé.', true);
+  }
+});
+find('#print').onclick = () => { renderPrint(); window.print(); };
+window.addEventListener('beforeprint', () => {
+  if (!find('#editor').hidden) renderPrint();
+});
+window.addEventListener('beforeunload', event => {
+  if (dirty) event.preventDefault();
+});
+run(async () => {
+  await loadHistory('', 0);
+  find('#history').hidden = false;
+  openEditor(fresh());
+  status('');
+});
+</script>
+</body>
+</html>
