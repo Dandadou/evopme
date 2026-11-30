@@ -61,6 +61,13 @@ canvas{display:block;width:100%;height:100%}
 .history-list li div{min-width:0}
 .history-list p{font-size:.85rem;color:var(--muted)}
 .history-list .actions{flex-shrink:0}
+.file-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+.file-forms form{display:grid;gap:8px;align-content:start}
+.file-forms button{justify-self:start}
+.proof-check{display:flex;align-items:center;gap:7px}
+.proof-check input{width:auto;margin:0;accent-color:var(--accent)}
+.file-preview{display:block;max-width:100%;max-height:150px;margin-top:8px;object-fit:contain}
+@media(max-width:600px){.file-forms{grid-template-columns:1fr}}
 .pagination{display:flex;gap:8px;margin-top:10px}
 #save-status{min-height:1.45em;margin:0 0 12px}
 #save-status[data-error=true]{color:#ffad83}
@@ -91,6 +98,9 @@ canvas{display:block;width:100%;height:100%}
  .print-views img{display:block;width:100%;max-width:145px;margin:auto}
  .print-views figcaption{font-size:8pt;font-weight:650}
  .print-section h2{break-after:avoid}
+ .print-proof{margin:8px 0 12px;break-inside:avoid}
+ .print-proof img{display:block;width:auto;max-width:100%;height:auto;max-height:180mm;object-fit:contain}
+ .print-proof figcaption{font-size:9pt;overflow-wrap:anywhere}
 }
 </style>
 </head>
@@ -110,6 +120,19 @@ canvas{display:block;width:100%;height:100%}
   <div id="garments"></div>
   <div class="toolbar"><button id="add" type="button">+ Ajouter un article</button></div>
   <section class="card"><h2>Approbation et suivi</h2><div id="approval" class="fields"></div></section>
+  <section class="card" id="files">
+    <h2>Épreuves et soumissions</h2>
+    <p id="files-hint" class="subtle">Enregistre la fiche pour joindre les fichiers.</p>
+    <div id="file-tools" hidden>
+      <p class="subtle">Jusqu’à 12 pièces jointes, 8 Mo chacune.</p>
+      <div class="file-forms">
+        <form id="proof-upload"><label>Épreuves (PNG ou JPEG)<input type="file" accept="image/png,image/jpeg" required multiple></label><button>Joindre les épreuves</button></form>
+        <form id="quote-upload"><label>Soumission (PDF)<input type="file" accept="application/pdf" required></label><button>Joindre la soumission</button></form>
+      </div>
+      <p id="file-status" class="subtle" role="status"></p>
+      <ul id="file-list" class="history-list"></ul>
+    </div>
+  </section>
   </div>
 </main>
 <div id="printed"></div>
@@ -145,6 +168,9 @@ let dirty = false;
 let busy = false;
 let search = '';
 let page = 0;
+let attachments = [];
+const printProofs = new Map();
+const maxFileBytes = 8 * 1024 * 1024;
 const find = (selector) => document.querySelector(selector);
 function node(tag, cls, content) {
   const item = document.createElement(tag);
@@ -471,6 +497,17 @@ function renderPrint() {
   const approval = node('section','print-section');
   approval.append(node('h2',null,'Approbation et suivi'),printFields(approvalFields,state.approval,true));
   root.append(approval);
+  if (printProofs.size) {
+    const proofs = node('section','print-section');
+    proofs.append(node('h2',null,'Épreuves'));
+    for (const { file, image } of printProofs.values()) {
+      if (!image.naturalWidth) continue;
+      const figure = node('figure','print-proof');
+      figure.append(image.cloneNode(),node('figcaption',null,file.name));
+      proofs.append(figure);
+    }
+    if (proofs.children.length > 1) root.append(proofs);
+  }
 }
 function render() {
   find('#order').replaceChildren(...orderFields.map(def => field(def,state.order)));
@@ -518,6 +555,12 @@ function openEditor(fiche, id, savedVersion) {
   render();
   find('#editor-title').textContent = version ? 'Modifier la fiche' : 'Nouvelle fiche';
   find('#editor').hidden = false;
+  attachments = [];
+  printProofs.clear();
+  find('#proof-upload').reset();
+  find('#quote-upload').reset();
+  find('#file-status').textContent = '';
+  renderFiles();
 }
 
 function historyButton(label, action) {
@@ -541,6 +584,7 @@ function openSaved(id, duplicate = false) {
     } else {
       openEditor(saved.fiche, saved.id, saved.version);
       status('Fiche chargée.');
+      await loadFiles();
     }
     find('#editor').scrollIntoView({ block: 'start' });
   });
@@ -605,13 +649,128 @@ find('#save').onclick = () => run(async () => {
   dirty = false;
   find('#editor-title').textContent = 'Modifier la fiche';
   status('Fiche enregistrée.');
+  if (find('#file-tools').hidden) await loadFiles();
   try {
     await loadHistory(search, page);
   } catch {
     status('Fiche enregistrée. L’historique n’a pas pu être actualisé.', true);
   }
 });
-find('#print').onclick = () => { renderPrint(); window.print(); };
+function filePath(id) {
+  return '/' + currentId + '/attachments' + (id ? '/' + id : '');
+}
+
+function setFileStatus(message) {
+  find('#file-status').textContent = message;
+}
+
+function renderFiles() {
+  find('#files-hint').hidden = Boolean(version);
+  find('#file-tools').hidden = !version;
+  const list = find('#file-list');
+  list.replaceChildren();
+  if (!version) return;
+  if (!attachments.length) list.append(node('li','subtle','Aucune pièce jointe.'));
+  for (const file of attachments) {
+    const row = node('li');
+    const summary = node('div');
+    summary.append(node('strong',null,file.name),node('p',null,file.kind === 'proof' ? 'Épreuve' : 'Soumission PDF'));
+    const actions = node('div','actions');
+    const link = node('a','back',file.kind === 'proof' ? 'Voir l’épreuve' : 'Télécharger le PDF');
+    link.href = endpoint + filePath(file.id);
+    if (file.kind === 'proof') {
+      link.target = '_blank';
+      link.rel = 'noopener';
+      const checkbox = node('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = printProofs.has(file.id);
+      const label = node('label','proof-check');
+      label.append(checkbox,document.createTextNode('Inclure dans le PDF'));
+      checkbox.onchange = () => {
+        if (checkbox.checked) {
+          const image = node('img','file-preview');
+          image.alt = file.name;
+          image.src = endpoint + filePath(file.id);
+          printProofs.set(file.id,{ file, image });
+        } else {
+          printProofs.delete(file.id);
+        }
+        renderFiles();
+        list.querySelector('[data-proof-id="' + file.id + '"]')?.focus();
+      };
+      checkbox.dataset.proofId = file.id;
+      summary.append(label);
+      if (checkbox.checked) summary.append(printProofs.get(file.id).image);
+    }
+    const remove = historyButton('Retirer', () => {
+      if (!window.confirm('Retirer définitivement ' + file.name + ' de cette fiche?')) return;
+      run(async () => {
+        await request(filePath(file.id),{ method: 'DELETE' });
+        printProofs.delete(file.id);
+        attachments = attachments.filter(entry => entry.id !== file.id);
+        renderFiles();
+        setFileStatus('Pièce jointe retirée.');
+      });
+    });
+    actions.append(link,remove);
+    row.append(summary,actions);
+    list.append(row);
+  }
+}
+
+async function loadFiles() {
+  renderFiles();
+  try {
+    attachments = (await request(filePath())).files;
+    renderFiles();
+  } catch (error) {
+    setFileStatus(error.message);
+  }
+}
+
+function upload(event, kind) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const files = [...form.querySelector('input').files];
+  if (!files.length) return;
+  if (files.some(file => file.size > maxFileBytes)) {
+    setFileStatus('Limite de 8 Mo par fichier.');
+    return;
+  }
+  run(async () => {
+    let added = 0;
+    try {
+      for (const file of files) {
+        const query = new URLSearchParams({ kind, name: file.name });
+        const mime = file.type || (/\.png$/i.test(file.name) ? 'image/png' :
+          /\.jpe?g$/i.test(file.name) ? 'image/jpeg' : /\.pdf$/i.test(file.name) ? 'application/pdf' : 'application/octet-stream');
+        const entry = await request(filePath() + '?' + query, {
+          method: 'POST', headers: { 'content-type': mime }, body: file
+        });
+        attachments.push(entry);
+        added++;
+      }
+      setFileStatus(added === 1 ? 'Pièce jointe enregistrée.' : added + ' pièces jointes enregistrées.');
+    } catch (error) {
+      setFileStatus((added ? added + ' fichier(s) enregistré(s). ' : '') + error.message);
+    } finally {
+      form.reset();
+      renderFiles();
+    }
+  });
+}
+find('#proof-upload').onsubmit = event => upload(event,'proof');
+find('#quote-upload').onsubmit = event => upload(event,'quote');
+find('#print').onclick = async () => {
+  try {
+    await Promise.all([...printProofs.values()].map(({ image }) => image.decode()));
+    renderPrint();
+    window.print();
+  } catch {
+    setFileStatus('Une épreuve ne peut pas être affichée. Retire sa coche pour imprimer la fiche.');
+    find('#files').scrollIntoView({ block: 'start' });
+  }
+};
 window.addEventListener('beforeprint', () => {
   if (!find('#editor').hidden) renderPrint();
 });

@@ -1,3 +1,5 @@
+import { handleTextileAttachments } from './textile-attachments.js';
+
 const endpoint = '/api/cms/textile-orders';
 const maxBytes = 96 * 1024;
 const pageSize = 30;
@@ -66,13 +68,18 @@ async function readBody(request) {
 
 export async function handleTextileOrders(request, db, organizationId) {
   const url = new URL(request.url);
-  const id = url.pathname.slice(endpoint.length + 1);
-  if (url.pathname !== endpoint && !idPattern.test(id)) return error('Fiche introuvable.', 404);
+  const parts = url.pathname === endpoint ? [] : url.pathname.slice(endpoint.length + 1).split('/');
+  const [id, collection, attachmentId] = parts;
+  const attachmentsRoute = collection === 'attachments' && parts.length <= 3 &&
+    (parts.length === 2 || idPattern.test(attachmentId));
+  if (parts.length && (!idPattern.test(id) || (parts.length > 1 && !attachmentsRoute))) {
+    return error('Fiche introuvable.', 404);
+  }
   const method = request.method;
-  if (!(method === 'GET' || (method === 'POST' && !id) || (method === 'PUT' && id))) {
+  if (!attachmentsRoute && !(method === 'GET' || (method === 'POST' && !id) || (method === 'PUT' && id))) {
     return error('Méthode non autorisée.', 405);
   }
-  if (method !== 'GET' && (request.headers.get('origin') !== url.origin ||
+  if (!attachmentsRoute && method !== 'GET' && (request.headers.get('origin') !== url.origin ||
       request.headers.get('content-type')?.split(';')[0] !== 'application/json')) {
     return error('Requête non autorisée.', 403);
   }
@@ -85,6 +92,7 @@ export async function handleTextileOrders(request, db, organizationId) {
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (organization_id, id)
   )`).run();
+  if (attachmentsRoute) return handleTextileAttachments(request, db, organizationId, id, attachmentId);
   await db.prepare('CREATE INDEX IF NOT EXISTS textile_orders_history ON textile_orders (organization_id, updated_at DESC, id DESC)').run();
 
   if (method === 'GET' && !id) {
