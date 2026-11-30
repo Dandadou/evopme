@@ -1,3 +1,4 @@
+import { searchSSStyles } from './ss-styles.js';
 import { handleTextileOrders } from './textile-orders.js';
 import { handleDigitalCardsAdmin } from './digital-cards.js';
 import { workshopAdmin } from './workshops.js';
@@ -264,6 +265,11 @@ export async function handleCms(request,env){
    if(!Array.isArray(books))return json({configured:true,error:'Format de réponse Heyzine inattendu.'},502);
    return json({configured:true,flipbooks:books.slice(0,500).map(b=>({id:String(b.id||''),title:String(b.title||'Sans titre'),description:String(b.description||''),date:b.date||null,pages:Number(b.pages)||0,url:b.links?.custom||b.links?.base||'',thumbnail:b.links?.thumbnail||''})).filter(b=>/^https:\/\//.test(b.url))});
   }catch{return json({configured:true,error:'Impossible de joindre Heyzine pour le moment.'},502)}
+ }
+
+ if(url.pathname==='/api/cms/ss-styles'&&request.method==='GET'){
+  const auth=await requireUser(request,env,'cms.content.view');if(auth.response)return auth.response;
+  return searchSSStyles(request,env);
  }
 
  // Consultation S&S depuis le backend. Les clés restent dans les secrets Cloudflare.
