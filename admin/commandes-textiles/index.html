@@ -61,6 +61,12 @@ canvas{display:block;width:100%;height:100%}
 .history-list li div{min-width:0}
 .history-list p{font-size:.85rem;color:var(--muted)}
 .history-list .actions{flex-shrink:0}
+.ss-picker{margin-top:12px;border:1px solid var(--border);border-radius:9px;padding:10px 12px}
+.ss-picker summary{cursor:pointer;color:var(--accent);font-weight:700}
+.ss-search{display:flex;gap:8px;align-items:end;margin:8px 0}
+.ss-search label{flex:1}
+.ss-results{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;max-height:240px;overflow:auto}
+.ss-results button{font-size:.875rem;text-align:left;overflow-wrap:anywhere}
 .file-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
 .file-forms form{display:grid;gap:8px;align-content:start}
 .file-forms button{justify-self:start}
@@ -391,6 +397,66 @@ function renderPlacement(section,item) {
   });
   section.append(views,list,details);
 }
+function supplierPicker(modelInput) {
+  const picker = node('details','ss-picker');
+  const summary = node('summary',null,'Rechercher dans le catalogue S&S Canada');
+  const form = node('form','ss-search');
+  const label = node('label',null,'Marque ou modèle');
+  const query = node('input');
+  query.type = 'search';
+  query.maxLength = 80;
+  query.placeholder = 'Ex. Gildan 5000';
+  const button = node('button',null,'Rechercher');
+  button.type = 'submit';
+  const message = node('p','subtle');
+  message.setAttribute('role','status');
+  const results = node('div','ss-results');
+  label.append(query);
+  form.append(label,button);
+  picker.append(summary,form,message,results);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const value = query.value.trim();
+    if (button.disabled) return;
+    if (value.length < 2) {
+      message.textContent = 'Saisis au moins deux caractères.';
+      return;
+    }
+    button.disabled = true;
+    results.replaceChildren();
+    message.textContent = 'Recherche chez S&S…';
+    try {
+      const response = await fetch('/api/cms/ss-styles?' + new URLSearchParams({ q: value }), {
+        headers: { accept: 'application/json' },
+        cache: 'no-store'
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !Array.isArray(data?.styles)) {
+        throw new Error(data?.error || 'Recherche S&S indisponible. Tu peux saisir le modèle à la main.');
+      }
+      message.textContent = !data.styles.length ? 'Aucune marque ou aucun modèle trouvé.' :
+        data.hasMore ? '40 premiers résultats. Précise le modèle pour affiner la recherche.' : '';
+      for (const style of data.styles) {
+        const name = style.brand + ' ' + style.model;
+        const option = node('button',null,name);
+        option.type = 'button';
+        option.onclick = () => {
+          modelInput.value = name;
+          modelInput.dispatchEvent(new Event('input'));
+          picker.open = false;
+          modelInput.focus();
+        };
+        results.append(option);
+      }
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  return picker;
+}
+
 function renderGarments() {
   const holder = find('#garments');
   holder.replaceChildren();
@@ -414,10 +480,15 @@ function renderGarments() {
     }
     const fields = node('div','fields');
     const placement = node('div','placements');
-    garmentFields.forEach(def => fields.append(field(def,item,() => {
-      markDirty();
-      if (def[0]==='type') renderPlacement(placement,item);
-    })));
+    let modelInput;
+    garmentFields.forEach(def => {
+      const control = field(def,item,() => {
+        markDirty();
+        if (def[0]==='type') renderPlacement(placement,item);
+      });
+      if (def[0]==='model') modelInput = control.querySelector('input');
+      fields.append(control);
+    });
     const quantities = node('div','sizes');
     const sizeGrid = node('div','size-grid');
     sizes.forEach(size => sizeGrid.append(field([size,size,'number'],item.size,() => { updateTotal(); markDirty(); })));
@@ -425,7 +496,7 @@ function renderGarments() {
     extras.append(field(['extraSize','Autre taille','text'],item),field(['extraQty','Quantité (autre taille)','number'],item,() => { updateTotal(); markDirty(); }),
       field(['notes','Notes sur l’article','text','wide'],item));
     quantities.append(node('h3',null,'Tailles et quantités'),sizeGrid,extras);
-    card.append(row,fields,quantities,placement);
+    card.append(row,fields,supplierPicker(modelInput),quantities,placement);
     holder.append(card);
     updateTotal();
     renderPlacement(placement,item);
