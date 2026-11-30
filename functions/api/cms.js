@@ -1,3 +1,4 @@
+import { handleTextileOrders } from './textile-orders.js';
 import { handleDigitalCardsAdmin } from './digital-cards.js';
 import { workshopAdmin } from './workshops.js';
 
@@ -146,6 +147,17 @@ export async function getCmsMedia(request,env){
 export async function handleCms(request,env){
  if(!env.CMS_DB)return json({error:'La base D1 du CMS n’est pas encore liée au Worker.'},503);
  const url=new URL(request.url);
+
+ if(url.pathname==='/api/cms/textile-orders'||url.pathname.startsWith('/api/cms/textile-orders/')){
+  const auth=await requireUser(request,env,request.method==='GET'?'cms.content.view':'cms.content.edit');
+  if(auth.response)return auth.response;
+  try{
+   return await handleTextileOrders(request,env.CMS_DB,auth.user.organization_id);
+  }catch(error){
+   console.error('Textile orders D1 error',error);
+   return json({error:'Les commandes textiles sont temporairement indisponibles.'},503);
+  }
+ }
 
  if(url.pathname==='/api/cms/digital-cards'){
   const auth=await requireUser(request,env,'cms.content.edit');
