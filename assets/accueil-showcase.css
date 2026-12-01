@@ -1,0 +1,53 @@
+.accueil-frame,.accueil-banner{--accueil-orange:#f7941d;--accueil-panel:#20201f;--accueil-border:#383630;--accueil-muted:#d1c9bd}
+.accueil-frame{max-width:1320px;width:calc(100% - 88px);margin-inline:auto}
+.accueil-intro{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:30px 0 19px}
+.accueil-intro h1{font-size:clamp(2.4rem,5.4vw,5rem);font-weight:800;line-height:1;letter-spacing:-.065em;margin:0}
+.accueil-frame .accueil-tag{color:#ffad55;text-transform:uppercase;font-size:.78rem;line-height:1.4;font-weight:800;letter-spacing:.13em;margin:0}
+.accueil-intro .accueil-tag{text-align:right;padding-bottom:5px}
+.accueil-showcase{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+.accueil-feature,.accueil-split,.accueil-tiles a{min-width:0;border-radius:14px;border:1px solid var(--accueil-border);overflow:hidden;background:var(--accueil-panel)}
+.accueil-feature{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.accueil-photo{min-width:0;position:relative;background:#262523;min-height:175px}
+.accueil-photo-main{min-height:380px}
+.accueil-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.accueil-photo-main img{object-fit:cover}
+.accueil-caption{padding:13px 18px;overflow-wrap:anywhere}
+.accueil-feature:hover strong,.accueil-copy a:hover{text-decoration:underline;text-underline-offset:.2em}
+.accueil-side{display:grid;grid-template-rows:1fr 1fr;gap:12px}
+.accueil-split{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr)}
+.accueil-reverse{grid-template-columns:minmax(0,59fr) minmax(0,41fr)}
+.accueil-copy{align-self:center;padding:clamp(14px,2vw,28px);overflow-wrap:anywhere}
+.accueil-copy h2{font-size:clamp(1.15rem,2.05vw,2rem);line-height:1.1;letter-spacing:-.04em;margin:5px 0 9px}
+.accueil-copy p,.accueil-tiles p{font-size:.94rem;line-height:1.5;color:var(--accueil-muted);margin:0}
+.accueil-copy a{display:inline-block;margin-top:12px;color:#ffad55;font-size:.90rem;font-weight:750}
+.accueil-banner{margin-top:25px;background:var(--accueil-orange);color:#211810}
+.accueil-banner-title{padding:12px 0 8px;font-size:clamp(1.17rem,2.65vw,2.25rem);font-weight:850;letter-spacing:-.035em;line-height:1.12;overflow-wrap:anywhere}
+.accueil-banner-title p{margin:0;color:inherit}
+.accueil-moving{display:flex;align-items:center;gap:14px;padding:8px 0 11px;border-top:1px solid #51311170}
+.accueil-clip{min-width:0;flex:1;overflow:hidden}
+.accueil-track{display:flex;gap:54px;width:max-content;font-size:.79rem;letter-spacing:.10em;text-transform:uppercase;font-weight:850}
+.accueil-track span{white-space:nowrap}
+.accueil-track.accueil-animating{animation:accueil-defilement 24s linear infinite}
+.accueil-track.accueil-paused{animation-play-state:paused}
+.accueil-moving button{background:transparent;color:#201406;border:1px solid #734308;border-radius:6px;padding:4px 9px;font:700 .78rem system-ui;cursor:pointer;flex-shrink:0}
+.accueil-moving button[hidden]{display:none}
+@keyframes accueil-defilement{to{transform:translateX(calc(-50% - 27px))}}
+.accueil-services{padding:44px 0 52px}
+.accueil-services h2{font-size:clamp(2.05rem,4.5vw,4rem);line-height:1;letter-spacing:-.052em;margin:8px 0 22px}
+.accueil-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.accueil-tiles a{display:block;padding:21px}
+.accueil-tiles a:hover{border-color:#ffad55}
+.accueil-tiles h3{font-size:1.25rem;line-height:1.2;margin:0 0 7px}
+.accueil-frame :is(a,button):focus-visible{outline:3px solid #ffce95;outline-offset:3px}
+.accueil-moving button:focus-visible{outline-color:#211810}
+@media(max-width:940px){.accueil-frame{width:calc(100% - 36px)}.accueil-photo-main{min-height:320px}}
+@media(max-width:670px){
+ .accueil-intro{padding-top:23px;align-items:start;flex-direction:column;gap:7px}.accueil-intro .accueil-tag{text-align:left;padding:0}
+ .accueil-showcase{grid-template-columns:1fr}.accueil-photo-main{min-height:0;aspect-ratio:1.55}
+ .accueil-caption{padding:10px 12px}.accueil-side{grid-template-rows:auto}.accueil-photo{min-height:122px}
+ .accueil-photo-main{min-height:0}.accueil-copy{padding:14px}.accueil-banner{margin-top:19px}
+ .accueil-services{padding:33px 0}.accueil-tiles{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.accueil-track.accueil-animating{animation:none}.accueil-track{width:auto}.accueil-track span{white-space:normal;overflow-wrap:anywhere}.accueil-track span[aria-hidden]{display:none}.accueil-moving button{display:none}}
+
+@media(max-width:670px){main section :is(h2,h3){overflow-wrap:anywhere}}
