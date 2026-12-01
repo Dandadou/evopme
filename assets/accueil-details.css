@@ -1,0 +1,53 @@
+/* Les sections sous la nouvelle vitrine. Portée limitée à la page d’accueil. */
+.accueil-lower{--detail-orange:#f7941d;--detail-gold:#ffad55;--detail-line:#383630;--detail-paper:#f9f5ed;--detail-muted:#d1c9bd;--detail-card:#20201f;max-width:1320px;width:calc(100% - 88px);margin:0 auto;color:var(--detail-paper)}
+.accueil-lower .accueil-detail{max-width:none;width:100%;padding:clamp(36px,5.5vw,74px) 0;margin:0;border-top:1px solid var(--detail-line);background:transparent;color:inherit}
+.accueil-lower h2{color:var(--detail-paper);font-size:clamp(1.95rem,4.5vw,3.8rem);line-height:1.04;letter-spacing:-.055em;margin:.22em 0 .45em;overflow-wrap:anywhere;text-wrap:balance}
+.accueil-lower h2 em{color:var(--detail-gold);font-style:normal}
+.accueil-lower p{color:var(--detail-muted);line-height:1.62;margin:.65em 0 0}
+.accueil-lower .accueil-detail-tag,.accueil-lower article b,.accueil-lower small{color:var(--detail-gold);font-size:.75rem;line-height:1.4;font-weight:780;letter-spacing:.12em;text-transform:uppercase}
+.accueil-lower .accueil-split-detail{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.accueil-lower .accueil-mission{align-items:start}
+.accueil-mission .manifesto-copy .lead{color:var(--detail-paper);font-size:clamp(1.1rem,2vw,1.55rem);font-weight:750;margin:0 0 .6em}
+.accueil-mission .manifesto-copy p:last-child{border-left:2px solid var(--detail-orange);padding-left:14px;margin-top:18px}
+.accueil-detail-heading{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end;gap:clamp(16px,4vw,56px);margin-bottom:22px}
+.accueil-detail-heading h2,.accueil-detail-heading p{margin-bottom:0}
+.accueil-detail-heading p{padding-bottom:.15em}
+.accueil-cardgrid{display:grid;gap:12px;margin-top:18px}
+.accueil-cardgrid-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.accueil-cardgrid-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.accueil-cardgrid-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.accueil-cardgrid>* , .accueil-sidecard{display:block;background:var(--detail-card);border:1px solid var(--detail-line);border-radius:14px;color:var(--detail-paper);min-width:0;padding:clamp(16px,2vw,27px)}
+.accueil-cardgrid h3{font-size:clamp(1.16rem,2vw,1.55rem);line-height:1.16;margin:.65em 0 0;letter-spacing:-.02em;overflow-wrap:anywhere}
+.accueil-cardgrid p{font-size:.95rem}
+.accueil-cardgrid a:hover{border-color:var(--detail-gold)}
+.accueil-cardgrid a span{display:block;color:var(--detail-gold);font-size:.91rem;font-weight:750;margin-top:.85em}
+.accueil-lower .services-link{display:inline-block;color:var(--detail-gold);font-weight:750;margin-top:20px}
+.accueil-lower a:focus-visible,.accueil-lower button:focus-visible{outline:2px solid #ffce95;outline-offset:3px}
+.accueil-lower .button,.accueil-lower .form-submit{display:inline-flex;justify-content:center;align-items:center;max-width:100%;margin-top:19px;border:1px solid var(--detail-orange);border-radius:8px;background:var(--detail-orange);color:#211810;padding:11px 16px;box-shadow:none;font-size:.91rem;font-weight:780;text-align:center;line-height:1.3;white-space:normal;letter-spacing:normal;text-transform:none}
+.accueil-lower .button:hover,.accueil-lower .form-submit:hover{background:#ffad55;color:#211810}
+.accueil-sidecard strong{display:block;color:var(--detail-paper);font-size:clamp(1.4rem,2.7vw,2.25rem);line-height:1.08;letter-spacing:-.04em}
+.accueil-checks span{display:block;padding:8px 0;border-bottom:1px solid var(--detail-line);color:var(--detail-muted)}
+.accueil-checks span:last-child{border-bottom:none;padding-bottom:0}
+.accueil-checks strong{margin-bottom:10px}
+.accueil-checks b{color:var(--detail-gold);margin-right:8px}
+.accueil-training-card{border-left:3px solid var(--detail-orange);background:linear-gradient(130deg,#2b221b,var(--detail-card) 72%)}
+.accueil-training-card strong{margin-top:10px}
+.accueil-call{text-align:center}
+.accueil-call p{max-width:690px;margin-inline:auto}
+.accueil-lower .contact-section{align-items:start;scroll-margin-top:90px}
+.accueil-lower .contact-intro{position:static;min-width:0}
+.accueil-lower .contact-form{min-width:0;padding:clamp(16px,3vw,28px);background:var(--detail-card);border-color:var(--detail-line);border-radius:14px;box-shadow:none}
+.accueil-lower .contact-form label{font-size:.88rem;letter-spacing:normal;text-transform:none}
+.accueil-lower .contact-form :is(input,select,textarea){min-width:0;border-radius:8px}
+.accueil-lower .contact-form :is(input,select,textarea):focus{border-color:var(--detail-orange)}
+.accueil-lower .form-submit{margin-top:0;cursor:pointer}
+.accueil-lower .contact-note{color:var(--detail-gold);border-radius:8px}
+.accueil-lower .form-help a{text-decoration:underline;text-underline-offset:.15em}
+body:has(#accueil) .site-footer{border-top:1px solid #383630;background:#131313;color:#d1c9bd}
+@media(max-width:940px){.accueil-lower{width:calc(100% - 36px)}.accueil-cardgrid-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .accueil-lower .accueil-split-detail,.accueil-detail-heading,.accueil-cardgrid-three,.accueil-cardgrid-two{grid-template-columns:minmax(0,1fr)}
+ .accueil-detail-heading{gap:6px}
+ .accueil-lower .contact-form .form-row{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:450px){.accueil-cardgrid-four{grid-template-columns:minmax(0,1fr)}}
