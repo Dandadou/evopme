@@ -4,7 +4,9 @@ import { handleDigitalCardsAdmin } from './digital-cards.js';
 import { workshopAdmin } from './workshops.js';
 
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+const accueilPhotoKeys=new Set(['home.showcase.main.image','home.showcase.products.image','home.showcase.brand.image']);
 const allowedKeys=new Set([
+'home.showcase.caption','home.showcase.products.title','home.showcase.products.body','home.showcase.brand.title','home.showcase.brand.body','home.showcase.banner.title','home.showcase.banner.ticker','home.showcase.main.image','home.showcase.main.alt','home.showcase.products.image','home.showcase.products.alt','home.showcase.brand.image','home.showcase.brand.alt',
 'vitrine.custom1.seconds','vitrine.custom1.order','vitrine.custom2.seconds','vitrine.custom2.order','vitrine.custom3.seconds','vitrine.custom3.order','vitrine.custom4.seconds','vitrine.custom4.order','vitrine.custom5.name','vitrine.custom5.html','vitrine.custom5.enabled','vitrine.custom5.seconds','vitrine.custom5.order','vitrine.custom5.qr_enabled','vitrine.custom5.qr_url','vitrine.custom5.qr_label','vitrine.custom6.name','vitrine.custom6.html','vitrine.custom6.enabled','vitrine.custom6.seconds','vitrine.custom6.order','vitrine.custom6.qr_enabled','vitrine.custom6.qr_url','vitrine.custom6.qr_label','vitrine.custom7.name','vitrine.custom7.html','vitrine.custom7.enabled','vitrine.custom7.seconds','vitrine.custom7.order','vitrine.custom7.qr_enabled','vitrine.custom7.qr_url','vitrine.custom7.qr_label','vitrine.custom8.name','vitrine.custom8.html','vitrine.custom8.enabled','vitrine.custom8.seconds','vitrine.custom8.order','vitrine.custom8.qr_enabled','vitrine.custom8.qr_url','vitrine.custom8.qr_label','vitrine.custom9.name','vitrine.custom9.html','vitrine.custom9.enabled','vitrine.custom9.seconds','vitrine.custom9.order','vitrine.custom9.qr_enabled','vitrine.custom9.qr_url','vitrine.custom9.qr_label','vitrine.custom10.name','vitrine.custom10.html','vitrine.custom10.enabled','vitrine.custom10.seconds','vitrine.custom10.order','vitrine.custom10.qr_enabled','vitrine.custom10.qr_url','vitrine.custom10.qr_label','vitrine.custom11.name','vitrine.custom11.html','vitrine.custom11.enabled','vitrine.custom11.seconds','vitrine.custom11.order','vitrine.custom11.qr_enabled','vitrine.custom11.qr_url','vitrine.custom11.qr_label','vitrine.custom12.name','vitrine.custom12.html','vitrine.custom12.enabled','vitrine.custom12.seconds','vitrine.custom12.order','vitrine.custom12.qr_enabled','vitrine.custom12.qr_url','vitrine.custom12.qr_label',
 'vitrine.trusted.noel.enabled',
 'vitrine.custom1.name','vitrine.custom1.enabled','vitrine.custom1.html','vitrine.custom1.qr_enabled','vitrine.custom1.qr_url','vitrine.custom1.qr_label','vitrine.custom2.name','vitrine.custom2.enabled','vitrine.custom2.html','vitrine.custom2.qr_enabled','vitrine.custom2.qr_url','vitrine.custom2.qr_label','vitrine.custom3.name','vitrine.custom3.enabled','vitrine.custom3.html','vitrine.custom3.qr_enabled','vitrine.custom3.qr_url','vitrine.custom3.qr_label','vitrine.custom4.name','vitrine.custom4.enabled','vitrine.custom4.html','vitrine.custom4.qr_enabled','vitrine.custom4.qr_url','vitrine.custom4.qr_label',
@@ -555,6 +557,12 @@ export async function handleCms(request,env){
   let body;try{body=await request.json()}catch{return json({error:'Données invalides.'},400)}
   const entries=Object.entries(body?.content||{}).filter(([key])=>allowedKeys.has(key));
   if(!entries.length)return json({error:'Aucun champ CMS autorisé à enregistrer.'},400);
+  const readValue=item=>String(typeof item==='object'&&item!==null?item.value:item??'').trim();
+  if(entries.some(([key,item])=>{
+   if(!accueilPhotoKeys.has(key))return false;
+   const value=readValue(item);
+   return value&&!/^\/media\/sites\/\d+\/home\/[a-f0-9-]{36}\.(jpg|png|webp|gif|avif)$/.test(value);
+  }))return json({error:'Une photo de l’accueil doit être téléversée depuis cette page.'},400);
   const statements=entries.map(([key,item])=>{
    const value=String(typeof item==='object'&&item!==null?item.value:item??'').trim();
    const type=String(typeof item==='object'&&item!==null?item.type:'text');
@@ -625,7 +633,8 @@ export async function handleCms(request,env){
   const ext=allowed[file.type];
   if(!ext)return json({error:'Format non accepté. Utilise JPG, PNG, WebP, GIF ou AVIF.'},400);
   if(file.size>8*1024*1024)return json({error:'Image trop lourde. Maximum 8 Mo.'},413);
-  const key=`sites/${site.id}/popups/${crypto.randomUUID()}.${ext}`;
+  const folder=data.get('purpose')==='home'?'home':'popups';
+  const key=`sites/${site.id}/${folder}/${crypto.randomUUID()}.${ext}`;
   await env.CMS_MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type,cacheControl:'public, max-age=31536000, immutable'},customMetadata:{originalName:file.name||'image',siteId:String(site.id)}});
   const publicPath='/media/'+key.split('/').map(encodeURIComponent).join('/');
   return json({ok:true,url:publicPath,key});
