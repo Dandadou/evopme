@@ -102,7 +102,7 @@ canvas{display:block;width:100%;height:100%}
  .print-table thead{display:table-header-group}
  .print-views{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;break-inside:avoid;margin:6px 0}
  .print-views figure{margin:0;text-align:center;border:1px solid #aaaab0;border-radius:5px}
- .print-views img{display:block;width:100%;max-width:145px;margin:auto}
+ .print-views canvas{display:block;width:100%;height:auto;max-width:145px;margin:auto}
  .print-views figcaption{font-size:8pt;font-weight:650}
  .print-section h2{break-after:avoid}
  .print-proof{margin:8px 0 12px;break-inside:avoid}
@@ -567,10 +567,8 @@ function renderPrint() {
         chosen.push({...pos,number});
       });
       const figure = node('figure');
-      const img = node('img');
-      img.src = draw(item.type,viewIndex,chosen).toDataURL();
-      img.alt = name;
-      figure.append(img,node('figcaption',null,name));
+      const drawing = draw(item.type,viewIndex,chosen);
+      figure.append(drawing,node('figcaption',null,name));
       images.append(figure);
     });
     article.append(images);
