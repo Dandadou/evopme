@@ -721,7 +721,8 @@ find('#new').onclick = () => {
   find('#order input').focus();
 };
 find('#save').onclick = () => run(async () => {
-  const invalid = find('#editor').querySelector('input:invalid');
+  const invalid = find('#garments').querySelector('input[type="number"]:invalid');
+  if (invalid) invalid.focus();
   if (invalid) throw new Error('Vérifie les quantités. Utilise des nombres entiers positifs ou zéro.');
   const saved = await request(version ? '/' + currentId : '', {
     method: version ? 'PUT' : 'POST',
