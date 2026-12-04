@@ -40,12 +40,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:11px 0}
 .view{display:flex;flex-direction:column;align-items:center;min-width:0;padding:8px 4px;border:1px solid var(--border);border-radius:10px;background:#202024}
 .view h3{color:var(--ink);font-size:.88rem}
+.view .zone-list{width:100%;display:grid;padding:0 5px 4px}
 .drawing{position:relative;width:min(100%,220px);aspect-ratio:200/150}
 canvas{display:block;width:100%;height:100%}
 .point{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:29px;height:29px;padding:0;border-radius:50%;font-size:16px;line-height:1;border:1px solid var(--accent);color:var(--accent);box-shadow:0 0 0 2px #17171bb3}
 .point[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .zone-list{display:flex;flex-wrap:wrap;gap:6px}
-.zone{font-size:.78rem;padding:5px 8px}
+.zone{font-size:.85rem;padding:7px 8px;text-align:left}
 .zone[aria-pressed=true]{background:#4b3123;border-color:var(--accent);color:#ffb471}
 .detail{margin-top:9px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px}
 .detail .fields{margin-top:5px}
@@ -62,12 +63,17 @@ canvas{display:block;width:100%;height:100%}
 .history-list p{font-size:.85rem;color:var(--muted)}
 .history-list .actions{flex-shrink:0}
 .ss-picker{margin-top:12px;border:1px solid var(--border);border-radius:9px;padding:10px 12px}
-.ss-picker summary{cursor:pointer;color:var(--accent);font-weight:700}
+.ss-picker h4{margin:0}
 .ss-search{display:flex;gap:8px;align-items:end;margin:8px 0}
 .ss-search label{flex:1}
-.ss-results{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;max-height:240px;overflow:auto}
+.ss-results{display:grid;gap:7px;margin-top:8px;max-height:260px;overflow:auto}
+.ss-results:empty{display:none}
 .ss-results button{font-size:.875rem;text-align:left;overflow-wrap:anywhere}
 .ss-results small{display:block;margin-top:2px;color:var(--muted);font-weight:400}
+.product-step{margin-top:18px}
+.product-step .fields{margin-top:8px}
+.article-options{margin-top:12px}
+.article-options summary{cursor:pointer;color:var(--accent);font-size:.875rem;font-weight:650}
 .file-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
 .file-forms form{display:grid;gap:8px;align-content:start}
 .file-forms button{justify-self:start}
@@ -346,10 +352,9 @@ function garmentTotal(item) {
 }
 function renderPlacement(section,item) {
   section.replaceChildren();
-  section.append(node('h3',null,'Emplacements du visuel'));
-  section.append(node('p','subtle','Coche les zones sur les vues ou dans la liste. La gauche et la droite sont celles de la personne qui porte l’article.'));
+  section.append(node('h3',null,'3. Placer le logo ou le visuel'));
+  section.append(node('p','subtle','Choisis un ou plusieurs endroits. Gauche et droite sont celles de la personne qui porte le vêtement.'));
   const views = node('div','views');
-  const list = node('div','zone-list');
   const details = node('div');
   function toggle(position) {
     if (Object.hasOwn(item.zones,position.id)) {
@@ -366,6 +371,7 @@ function renderPlacement(section,item) {
     const view = node('div','view');
     view.append(node('h3',null,name));
     const drawing = node('div','drawing');
+    const list = node('div','zone-list');
     drawing.append(draw(item.type,index));
     positions.forEach(position => {
       const active = Object.hasOwn(item.zones,position.id);
@@ -394,20 +400,20 @@ function renderPlacement(section,item) {
         details.append(detail);
       }
     });
-    view.append(drawing);
+    view.append(drawing,list);
     views.append(view);
   });
-  section.append(views,list,details);
+  section.append(views,details);
 }
 function supplierPicker(modelInput, descriptionInput) {
-  const picker = node('details','ss-picker');
-  const summary = node('summary',null,'Rechercher dans le catalogue S&S Canada');
+  const picker = node('div','ss-picker');
+  const title = node('h4',null,'Chercher chez S&S Canada');
   const form = node('form','ss-search');
-  const label = node('label',null,'Marque ou modèle');
+  const label = node('label',null,'Nom du produit, marque ou code');
   const query = node('input');
   query.type = 'search';
   query.maxLength = 80;
-  query.placeholder = 'Ex. Gildan 5000';
+  query.placeholder = 'Ex. polo, Gildan ou 64000';
   const button = node('button',null,'Rechercher');
   button.type = 'submit';
   const message = node('p','subtle');
@@ -415,7 +421,7 @@ function supplierPicker(modelInput, descriptionInput) {
   const results = node('div','ss-results');
   label.append(query);
   form.append(label,button);
-  picker.append(summary,form,message,results);
+  picker.append(title,form,message,results);
   form.onsubmit = async event => {
     event.preventDefault();
     const value = query.value.trim();
@@ -438,14 +444,14 @@ function supplierPicker(modelInput, descriptionInput) {
       }
       const source = data.source === 'export' ? 'Export officiel S&S du ' +
         new Intl.DateTimeFormat('fr-CA', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(data.exportDate)) + '.' : '';
-      const hint = !data.styles.length ? 'Aucune marque ou aucun modèle trouvé.' :
-        data.hasMore ? '40 premiers résultats. Précise le modèle pour affiner la recherche.' : '';
+      const hint = !data.styles.length ? 'Aucun produit trouvé. Essaie un autre mot ou saisis le modèle ci-dessous.' :
+        data.hasMore ? '40 premiers résultats. Ajoute une marque ou un code pour préciser.' : 'Clique sur le produit à ajouter.';
       message.textContent = [hint, source].filter(Boolean).join(' ');
       for (const style of data.styles) {
         const name = style.brand + ' ' + style.model;
-        const option = node('button',null,name);
+        const option = node('button',null,style.description || name);
         option.type = 'button';
-        if (style.description) option.append(node('small',null,style.description));
+        if (style.description) option.append(node('small',null,name));
         option.onclick = () => {
           if (modelInput.value !== name || !descriptionInput.value.trim()) {
             descriptionInput.value = style.description || '';
@@ -453,7 +459,8 @@ function supplierPicker(modelInput, descriptionInput) {
           }
           modelInput.value = name;
           modelInput.dispatchEvent(new Event('input'));
-          picker.open = false;
+          results.replaceChildren();
+          message.textContent = name + ' ajouté au produit.';
           modelInput.focus();
         };
         results.append(option);
@@ -488,28 +495,32 @@ function renderGarments() {
       };
       row.append(remove);
     }
+    const product = node('div','product-step');
     const fields = node('div','fields');
     const placement = node('div','placements');
-    let modelInput;
-    garmentFields.forEach(def => {
-      const control = field(def,item,() => {
-        markDirty();
-        if (def[0]==='type') renderPlacement(placement,item);
-      });
-      if (def[0]==='model') modelInput = control.querySelector('input');
-      fields.append(control);
+    const model = field(['model','Marque et code du produit','text','wide'],item);
+    const modelInput = model.querySelector('input');
+    modelInput.placeholder = 'Ex. Gildan 64000';
+    const description = field(['description','Nom ou description du produit','textarea','full'],item);
+    description.querySelector('textarea').placeholder = 'Ex. T-shirt à col rond';
+    const type = field(['type','Type de vêtement',garmentFields[0][2]],item,() => {
+      markDirty();
+      renderPlacement(placement,item);
     });
+    fields.append(model,type,field(['color','Couleur'],item),description);
+    product.append(node('h3',null,'1. Choisir le produit'),supplierPicker(modelInput,description.querySelector('textarea')),fields);
     const quantities = node('div','sizes');
     const sizeGrid = node('div','size-grid');
     sizes.forEach(size => sizeGrid.append(field([size,size,'number'],item.size,() => { updateTotal(); markDirty(); })));
+    const options = node('details','article-options');
+    options.open = Boolean(item.variant || item.extraSize || item.extraQty || item.notes);
     const extras = node('div','fields');
-    extras.append(field(['extraSize','Autre taille','text'],item),field(['extraQty','Quantité (autre taille)','number'],item,() => { updateTotal(); markDirty(); }),
-      field(['notes','Notes sur l’article','text','wide'],item));
-    quantities.append(node('h3',null,'Tailles et quantités'),sizeGrid,extras);
-    const description = node('div','fields');
-    const descriptionLabel = field(descriptionField,item);
-    description.append(descriptionLabel);
-    card.append(row,fields,supplierPicker(modelInput,descriptionLabel.querySelector('textarea')),description,quantities,placement);
+    extras.append(field(garmentFields[3],item),field(['extraSize','Autre taille','text'],item),
+      field(['extraQty','Quantité pour cette autre taille','number'],item,() => { updateTotal(); markDirty(); }),
+      field(['notes','Notes sur l’article','text','full'],item));
+    options.append(node('summary',null,'Coupe, autre taille et notes'),extras);
+    quantities.append(node('h3',null,'2. Entrer les tailles et les quantités'),sizeGrid,options);
+    card.append(row,product,quantities,placement);
     holder.append(card);
     updateTotal();
     renderPlacement(placement,item);
@@ -710,7 +721,7 @@ find('#add').onclick = () => {
   state.garments.push(newGarment());
   markDirty();
   renderGarments();
-  find('#garments').lastElementChild.querySelector('select').focus();
+  find('#garments').lastElementChild.querySelector('input[type="search"]').focus();
 };
 find('#new').onclick = () => {
   if (!canLeave()) return;
