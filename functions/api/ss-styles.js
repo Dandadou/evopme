@@ -24,10 +24,14 @@ const exportIndex = indexStyles(ssExport.flatMap(([brand, models]) =>
 
 function results(index, terms) {
   const exactModel = style => Number(terms.includes(normalize(style.model)));
+  const matchesCode = style => Number(terms.every(term => normalize(style.brand + ' ' + style.model).includes(term)));
   const matches = [...index.entries()]
-    .filter(([key]) => terms.every(term => key.includes(term)))
+    .filter(([key, style]) => {
+      const product = key + ' ' + normalize(style.description || '');
+      return terms.every(term => product.includes(term));
+    })
     .map(([, style]) => style)
-    .sort((a, b) => exactModel(b) - exactModel(a) || a.brand.localeCompare(b.brand, 'fr-CA') ||
+    .sort((a, b) => exactModel(b) - exactModel(a) || matchesCode(b) - matchesCode(a) || a.brand.localeCompare(b.brand, 'fr-CA') ||
       a.model.localeCompare(b.model, 'fr-CA', { numeric: true }));
   return { styles: matches.slice(0, maxResults), hasMore: matches.length > maxResults };
 }
@@ -66,7 +70,12 @@ async function fetchStyles(query, account, apiKey) {
 export async function searchSSStyles(request, env) {
   const query = new URL(request.url).searchParams.get('q')?.trim().slice(0, 80) ?? '';
   if (query.length < 2) return json({ styles: [], hasMore: false });
-  const terms = normalize(query).split(/\s+/);
+  const terms = normalize(query)
+    .replace(/\bcotons? ouates?\b/g, 'molleton')
+    .replace(/\bhoodies?\b/g, 'capuchon')
+    .replace(/\bcrewnecks?\b/g, 'col rond')
+    .replace(/\bt[ -]?shirts?\b/g, 't-shirt')
+    .split(/\s+/);
   const { SS_ACCOUNT_NUMBER: account, SS_API_KEY: apiKey } = env;
   const key = account + ':' + terms.join(' ');
   const cached = cache.get(key);
