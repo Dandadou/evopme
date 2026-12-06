@@ -89,7 +89,7 @@ function profileLink(label,href,kind=''){
   if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer';}
   return a;
 }
-export function renderProfile(root,card,{linksActive=true}={}){
+export function renderProfile(root,card,{linksActive=true,showContactDownload=true}={}){
   const data=card.profile||{};
   const panel=node('section','dc__profile');
   panel.setAttribute('aria-label','Fiche professionnelle');
@@ -157,7 +157,7 @@ export function renderProfile(root,card,{linksActive=true}={}){
     panel.append(section);
   }
   if(!linksActive) for(const a of panel.querySelectorAll('a')){a.removeAttribute('href');a.setAttribute('aria-disabled','true');}
-  if(card.name){
+  if(card.name&&showContactDownload){
     const dataForContact=card.hideActions?{...card,phone:'',email:'',website:''}:card;
     const download=makeContactDownload(dataForContact,'dc__button dc__profile-save');
     download.disabled=!linksActive;

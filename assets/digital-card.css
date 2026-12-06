@@ -6,6 +6,7 @@
 .dc__kicker { color:#f7aa76; font-size:.79rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
 .dc__public h1 { font-size:clamp(2rem,8vw,3.7rem); line-height:1.04; margin:.45rem 0 .5rem; overflow-wrap:anywhere; }
 .dc__public .dc__company { color:#c1c0c0; margin-bottom:1.35rem; }
+.dc__public-contact { box-sizing:border-box; width:100%; justify-content:center; min-height:44px; margin-bottom:1rem; }
 .dc__turn { box-sizing:border-box; display:block; width:100%; padding:0; appearance:none; border:0; background:none; color:inherit; text-align:left; cursor:pointer; perspective:1100px; }
 .dc__flip { display:grid; aspect-ratio:1.75; width:100%; position:relative; transform-style:preserve-3d; transition:transform .65s cubic-bezier(.2,.7,.2,1); }
 .dc__flip[data-back="true"] { transform:rotateY(180deg); }

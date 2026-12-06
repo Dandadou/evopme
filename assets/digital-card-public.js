@@ -1,4 +1,4 @@
-import {applyPageAppearance,renderProfile} from './digital-card-profile.js?v=20261126-page-color';
+import {applyPageAppearance,renderProfile} from './digital-card-profile.js?v=20261205-contact';
 import {renderCard} from './digital-card.js';
 const name=document.querySelector('#card-name');
 const company=document.querySelector('#card-company');
@@ -19,7 +19,12 @@ try{
   document.title=card.name+' | Carte numérique';
   const root=document.querySelector('#public-card');
   renderCard(root,card,{contact:false});
-  renderProfile(root,card);
+  const contact = document.createElement('a');
+  contact.className='dc__button dc__button--primary dc__public-contact';
+  contact.href='/carte/'+match[1]+'/contact.vcf';
+  contact.textContent='Ajouter aux contacts';
+  root.prepend(contact);
+  renderProfile(root,card,{showContactDownload:false});
 }catch(error){
   name.textContent=error.message==='invalid'?'Cette carte n’est pas disponible.':'Impossible de charger la carte.';
 }

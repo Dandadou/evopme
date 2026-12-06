@@ -17,13 +17,18 @@ function foldVcard(line) {
   }
   return result;
 }
-export function toVcard(card){
+export function toVcard(card,{cardUrl=''}={}){
   const names=card.name.trim().split(/\s+/);
   const given=names.shift()||'';
   return ['BEGIN:VCARD','VERSION:3.0','FN:'+esc(card.name),'N:'+esc(names.join(' '))+';'+esc(given)+';;;',
     card.company&&'ORG:'+esc(card.company),card.title&&'TITLE:'+esc(card.title),
     card.phone&&'TEL;TYPE=WORK,VOICE:'+esc(card.phone),card.email&&'EMAIL;TYPE=INTERNET,WORK:'+esc(card.email),
-    card.website&&'URL:'+esc(card.website),'END:VCARD'].filter(Boolean).map(foldVcard).join('\r\n')+'\r\n';
+    cardUrl&&'URL:'+esc(cardUrl),card.website&&card.website!==cardUrl&&'URL:'+esc(card.website),
+    'END:VCARD'].filter(Boolean).map(foldVcard).join('\r\n')+'\r\n';
+}
+export function toPublicVcard(card,cardUrl){
+  const details=card.hideActions ? {...card,phone:'',email:'',website:''} : card;
+  return toVcard(details,{cardUrl});
 }
 export function makeContactDownload(card,className='dc__button dc__button--primary'){
   const download=el('button',className,'Ajouter à mes contacts');

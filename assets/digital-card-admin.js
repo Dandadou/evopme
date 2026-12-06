@@ -1,6 +1,6 @@
 import {applyPageAppearance,cleanProfile,maxProfileEvents,maxProfileLinks,pageColorPattern,renderProfile} from './digital-card-profile.js?v=20261126-page-color';
 import { cardTemplates, makeCardTemplate } from './digital-card-templates.js';
-import {renderCard} from './digital-card.js';
+import {renderCard,toPublicVcard} from './digital-card.js?v=20261205-contact';
 import {buildDestination,cleanCardLinks,destinationPrefixes,hotspotMinSize,splitDestination} from './digital-card-links.js';
 const root=document.querySelector('[data-digital-cards]');
 if(root) init(root);
@@ -67,8 +67,14 @@ function init(root) {
         </div>
       </div>
       <div class="dc__qr" data-qrcode hidden>
+        <label>Destination du QR
+          <select data-qr-destination>
+            <option value="contact">Ajout direct aux contacts</option>
+            <option value="card">Carte numérique</option>
+          </select>
+        </label>
         <p class="dc__muted" data-qr-note></p>
-        <div data-qr-image aria-label="Code QR du lien de la carte"></div>
+        <div data-qr-image aria-label="Code QR de partage"></div>
         <a data-public-link class="dc__url" target="_blank" rel="noopener"></a>
         <div class="dc__actions"><button class="dc__button" type="button" data-copy>Copier le lien</button><button class="dc__button" type="button" data-qr-download>Télécharger le QR</button></div>
       </div>
@@ -151,6 +157,8 @@ function init(root) {
   let theme='',zones=[], selected=-1, side='front', placing=false;
   const toggle=root.querySelector('[data-publish]'), save=form.querySelector('[type=submit]'), demo=root.querySelector('[data-demo]');
   const qr=root.querySelector('[data-qrcode]'), qrImage=root.querySelector('[data-qr-image]'), link=root.querySelector('[data-public-link]');
+  const qrDestination=root.querySelector('[data-qr-destination]');
+  let savedCard;
   let active='', published=false, busy=false, pending=0, revision=0, images={}, stableURL='', imageJobs={};
   const textKeys=['name','company','title','slug','phone','email','website','accent','background'];
   const blank={accent:'#fa7824',background:'#202328'};
@@ -363,20 +371,33 @@ function init(root) {
   });
   const makeQR=()=>{
     const publicOrigin=['evolutionpme.ca','www.evolutionpme.ca'].includes(location.hostname)?'https://evolutionpme.ca':location.origin;
-    stableURL=active&&!local?new URL('/carte/'+active,publicOrigin).href:'';
-    qr.hidden=!stableURL;
+    qr.hidden=!active||local;
     qrImage.replaceChildren();
-    if(!stableURL)return;
+    if(qr.hidden){stableURL='';return;}
+    qrDestination.options[0].disabled=!published;
+    if(!published)qrDestination.value='card';
+    const direct=qrDestination.value==='contact';
+    const cardUrl=new URL('/carte/'+active,publicOrigin).href;
+    stableURL=direct?cardUrl+'/contact.vcf':cardUrl;
     link.href=stableURL;link.textContent=stableURL;
-    root.querySelector('[data-qr-note]').textContent=location.hostname.endsWith('.workers.dev')?'Aperçu de test · ne pas imprimer ce QR.':published?'Lien public · aucun compte requis':'Brouillon · ce QR fonctionnera après publication.';
-    try{new window.QRCode(qrImage,{text:stableURL,width:320,height:320,correctLevel:window.QRCode.CorrectLevel.M});}
+    const note=root.querySelector('[data-qr-note]');
+    if(location.hostname.endsWith('.workers.dev'))note.textContent='Aperçu de test · ne pas imprimer ce QR.';
+    else if(!published)note.textContent='Brouillon · ce QR fonctionnera après publication.';
+    else if(direct)note.textContent='Le QR contient les coordonnées. Régénère-le si elles changent.';
+    else note.textContent='Lien public · aucun compte requis.';
+    const payload=direct?toPublicVcard(savedCard,cardUrl):cardUrl;
+    try{new window.QRCode(qrImage,{text:payload,width:320,height:320,correctLevel:window.QRCode.CorrectLevel.M});}
     catch{qrImage.textContent='QR indisponible';}
   };
+  qrDestination.addEventListener('change',makeQR);
   const setCard=(card={},saved=false)=>{
     revision++;pending=0;imageJobs={};images={};drag=null;
     theme=Object.hasOwn(cardTemplates,card.theme)?card.theme:'';
     root.querySelector('[data-template-status]').textContent='';
-    active=saved?card.slug:'';published=saved&&!!card.published;
+    const nextSlug=saved?card.slug:'';
+    if(nextSlug!==active||(!published&&card.published))qrDestination.value='contact';
+    active=nextSlug;published=saved&&!!card.published;
+    savedCard=saved?card:undefined;
     zones=(card.zones||[]).map(zone=>({...zone}));
     selected=-1;side='front';placing=false;testLinks.checked=false;cleanPreview.checked=false;
     field('hideHeading').checked=card.hideHeading===true;
@@ -566,7 +587,7 @@ function init(root) {
     if(!canvas)return show('Le QR ne peut pas être téléchargé dans ce navigateur.',true);
     const output=document.createElement('canvas');output.width=output.height=canvas.width+96;
     const ctx=output.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,output.width,output.height);ctx.drawImage(canvas,48,48);
-    const a=document.createElement('a');a.download=active+'-qr.png';a.href=output.toDataURL('image/png');a.click();
+    const a=document.createElement('a');a.download=active+(qrDestination.value==='contact'?'-contact':'')+'-qr.png';a.href=output.toDataURL('image/png');a.click();
   });
   setCard();
   const panel=root.closest('.cms-panel');

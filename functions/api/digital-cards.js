@@ -1,4 +1,5 @@
 import { cleanProfile, pageColorPattern } from '../../assets/digital-card-profile.js';
+import { toPublicVcard } from '../../assets/digital-card.js';
 import { cardTemplates } from '../../assets/digital-card-templates.js';
 import { cleanCardLinks } from '../../assets/digital-card-links.js';
 const MAX_BODY = 1_100_000;
@@ -151,14 +152,23 @@ export async function handleDigitalCardsAdmin(request, env, org) {
     return result.meta?.changes ? json({card}) : json({error:'Carte introuvable.'},404);
   } catch (error) { return storageError(error); }
 }
-export async function getDigitalCard(request, env, slug) {
-  if (request.method!=='GET') return json({error:'Méthode non permise.'},405);
+export async function getDigitalCard(request, env, slug, {vcard=false}={}) {
+  if (request.method!=='GET' && !(vcard && request.method==='HEAD')) return json({error:'Méthode non permise.'},405);
   if (!validSlug(slug)) return json({error:'Carte introuvable.'},404);
   if (!env.CMS_DB) return json({error:'Service indisponible.'},503);
   try {
     const row=await env.CMS_DB.prepare('SELECT slug,payload,published FROM digital_business_cards WHERE slug=? AND published=1').bind(slug).first();
     if(!row)return json({error:'Cette carte est introuvable ou non publiée.'},404);
     const card=record(row);
-    return json({card});
+    if (!vcard) return json({card});
+    const cardUrl = new URL('/carte/'+slug,request.url).href;
+    const body = request.method==='HEAD' ? null : toPublicVcard(card,cardUrl);
+    return new Response(body,{headers:{
+      'content-type':'text/vcard; charset=utf-8',
+      'content-disposition':'inline; filename="'+slug+'.vcf"',
+      'cache-control':'no-store',
+      'x-content-type-options':'nosniff',
+      'x-robots-tag':'noindex, nofollow'
+    }});
   } catch(error) { return missingCardsTable(error) ? json({error:'Cette carte est introuvable ou non publiée.'},404) : json({error:'Service indisponible.'},503); }
 }

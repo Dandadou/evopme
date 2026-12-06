@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { runInNewContext } from 'node:vm';
 import worker from '../_worker.js';
 import { cleanCard, getDigitalCard, handleDigitalCardsAdmin } from '../functions/api/digital-cards.js';
 import { cleanCardLinks } from '../assets/digital-card-links.js';
-import { renderCard, toVcard } from '../assets/digital-card.js';
+import { renderCard, toPublicVcard, toVcard } from '../assets/digital-card.js';
 
 const origin='https://cartes.example';
 const base={name:'Élodie Martin',company:'Atelier, Démo',title:'Design',email:'info@example.com',slug:'atelier-test',accent:'#ff6600',background:'#202328',published:false};
@@ -53,6 +54,41 @@ test('publication explicite, retrait, lien stable et séparation des organisatio
   const list=await (await handleDigitalCardsAdmin(request(path),env,1)).json();
   assert.deepEqual(Object.keys(list.cards[0]).sort(),['company','name','published','slug']);
 });
+test('le lien de contact sert une vCard publique et respecte les coordonnées masquées',async()=>{
+  const env=environment();
+  const admin='/api/cms/digital-cards';
+  const cardPath='/carte/'+base.slug;
+  const contact=cardPath+'/contact.vcf';
+  const edit=admin+'?slug='+base.slug;
+  const card={...base,phone:'+14505550100',website:'https://example.com/'};
+  const publish=async(hideActions)=>handleDigitalCardsAdmin(
+    request(edit,'PUT',{...card,published:true,hideActions}),env,1);
+  assert.equal((await handleDigitalCardsAdmin(request(admin,'POST',card),env,1)).status,201);
+  assert.equal((await worker.fetch(request(contact),env)).status,404);
+  assert.equal((await publish(false)).status,200);
+  const response=await worker.fetch(request(contact),env);
+  assert.equal(response.status,200);
+  assert.match(response.headers.get('content-type'),/^text\/vcard; charset=utf-8$/);
+  assert.equal(response.headers.get('content-disposition'),'inline; filename="atelier-test.vcf"');
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  const vcard=await response.text();
+  assert.ok(vcard.includes('FN:Élodie Martin'));
+  assert.ok(vcard.includes('TEL;TYPE=WORK,VOICE:+14505550100'));
+  assert.ok(vcard.includes('EMAIL;TYPE=INTERNET,WORK:info@example.com'));
+  assert.ok(vcard.includes('URL:'+origin+cardPath+'\r\nURL:https://example.com/'));
+  const head=await worker.fetch(request(contact,'HEAD'),env);
+  assert.equal(head.status,200);
+  assert.equal(await head.text(),'');
+  assert.equal((await worker.fetch(request(contact,'POST'),env)).status,405);
+  assert.equal(await (await worker.fetch(request(cardPath),env)).text(),'Carte HTML');
+  assert.equal((await publish(true)).status,200);
+  const hidden=await (await worker.fetch(request(contact),env)).text();
+  assert.ok(hidden.includes('URL:'+origin+cardPath));
+  assert.doesNotMatch(hidden,/^(TEL|EMAIL)[;:]|https:\/\/example\.com\//m);
+  assert.equal((await handleDigitalCardsAdmin(request(edit,'PUT',card),env,1)).status,200);
+  assert.equal((await worker.fetch(request(contact),env)).status,404);
+});
+
 test('validation, images raster seulement et coordonnées sûres',()=>{
   assert.equal(cleanCard({...base,website:'https://example.com'}).website,'https://example.com/');
   assert.throws(()=>cleanCard({...base,website:'javascript:alert(1)'}));
@@ -69,6 +105,25 @@ test('vCard avec accents, échappement et pliage UTF-8',()=>{
   assert.match(v,/ORG:Atelier\\, Démo/);
   assert.ok(v.endsWith('END:VCARD\r\n'));
   assert.ok(v.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
+});
+
+test('le QR de contact contient la vCard UTF-8, sans préfixe avant BEGIN:VCARD',()=>{
+  const context={
+    TextEncoder,
+    navigator:{userAgent:''},
+    document:{documentElement:{tagName:'html'}}
+  };
+  runInNewContext(readFileSync(new URL('../assets/qrcode.min.js',import.meta.url),'utf8'),context);
+  const target={childNodes:[{offsetWidth:320,offsetHeight:320,style:{}}]};
+  const card={...base,title:'Création et design'};
+  const cardUrl=origin+'/carte/'+base.slug;
+  const payload=toPublicVcard(card,cardUrl);
+  const qr=new context.QRCode(target,{text:payload,correctLevel:context.QRCode.CorrectLevel.M});
+  const bytes=qr._oQRCode.dataList[0].parsedData;
+  assert.equal(Buffer.from(bytes).toString('utf8'),payload);
+  assert.match(payload,/^BEGIN:VCARD\r\n[\s\S]*FN:Élodie Martin\r\n/);
+  assert.ok(payload.includes('URL:'+cardUrl));
+  assert.ok(target.innerHTML.includes('<table'));
 });
 
 test('le recto et le verso sont rendus et le bouton inverse la face accessible',()=>{
