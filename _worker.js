@@ -14,6 +14,8 @@ export default {
       if (url.pathname.startsWith('/api/cartes/')||url.pathname.startsWith('/carte/')) return new Response('Les cartes de test ne sont pas publiées.',{status:404,headers:{'cache-control':'no-store'}});
     }
     if (url.pathname.startsWith('/api/cartes/')) return getDigitalCard(request,env,url.pathname.slice(12));
+    const contact = /^\/carte\/([^/]+)\/contact\.vcf$/.exec(url.pathname);
+    if (contact) return getDigitalCard(request,env,contact[1],{vcard:true});
     if (url.pathname.startsWith('/carte/') && (request.method==='GET'||request.method==='HEAD')) {
       const slug=url.pathname.slice(7).replace(/\/$/,'');
       if (!validSlug(slug)) return new Response('Carte introuvable.',{status:404});
