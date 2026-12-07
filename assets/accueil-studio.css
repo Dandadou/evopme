@@ -51,11 +51,11 @@
 #accueil .studio-optional-photo img { display:block; width:100%; max-height:260px; object-fit:contain; border-radius:10px; }
 #accueil .studio-work { width:100%; max-width:none; padding:0; background:var(--studio-text); color:var(--studio-ink); margin:0; }
 #accueil .studio-work > .studio-wrap { padding-block:88px; }
-#accueil .studio-work .studio-eyebrow { color:#925019; }
+#accueil .studio-work .studio-eyebrow { color:var(--studio-ink); }
 #accueil .studio-work .studio-section-heading > p { color:#4A5667; }
 #accueil .studio-work-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:24px; }
 #accueil .studio-case { display:block; min-width:0; border:1px solid #CAD2DD; border-radius:16px; overflow:hidden; background:#fff; color:var(--studio-ink); transition:border-color .18s ease; }
-#accueil .studio-case:hover { border-color:#925019; }
+#accueil .studio-case:hover { border-color:var(--studio-orange); }
 #accueil .studio-case-featured { display:grid; grid-template-columns:.95fr 1fr; min-height:420px; }
 #accueil .studio-case-image { min-width:0; overflow:hidden; background:#CACACB; }
 #accueil .studio-case-image img { width:100%; height:100%; display:block; object-fit:cover; }
