@@ -14,8 +14,8 @@
   }
   const img=document.createElement('img'); img.alt=content[key+'.alt']?.value||'';
   img.decoding='async';
-  img.loading=key==='home.showcase.main'?'eager':'lazy';
-  if(key==='home.showcase.main')img.fetchPriority='high';
+  // Les photos éditables sont placées sous la présentation principale.
+  img.loading='lazy';
   img.addEventListener('load',()=>{slot.replaceChildren(img);slot.removeAttribute('aria-hidden');},{once:true});
   img.src=path;
  });

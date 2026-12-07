@@ -44,6 +44,7 @@
   // Navigation commune à toutes les pages du site.
   nav.classList.add('evopme-nav');
   nav.id='navigation-principale';
+  nav.setAttribute('aria-label','Navigation principale');
   const group=(label,links)=>{
     const details=document.createElement('details');details.className='nav-dropdown';
     const summary=document.createElement('summary');summary.textContent=label;details.append(summary);
@@ -71,5 +72,6 @@
   nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
   document.addEventListener('click',e=>{if(!header.contains(e.target))closeDropdowns()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();button.focus()}});
-  window.addEventListener('resize',()=>{if(window.innerWidth>850)closeMenu()});
+  // Suivre le seuil réellement appliqué par la feuille de style de la page.
+  window.addEventListener('resize',()=>{if(getComputedStyle(button).display==='none')closeMenu()});
 })();
