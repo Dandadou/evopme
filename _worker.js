@@ -6,9 +6,18 @@ import { handleWorkshop } from './functions/api/workshops.js';
 import { onRequestGet as getVitrine } from './functions/api/vitrine.js';
 import { handleLogoAnalyse } from './functions/api/logo.js';
 
+const retiredServicePage = `<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Page retirée | Évolution PME</title><link rel="stylesheet" href="/assets/style.css"></head><body><header><a class="brand brand-logo" href="/"><img src="/assets/signature%20courriel1.PNG" width="500" height="125" alt="Évolution PME — Créateur de marques"></a><nav aria-label="Navigation principale"><a href="/services">Création de marque</a><a href="/vetements-corporatifs">Vêtements sans minimum</a><a class="pill" href="/soumission">Demander une soumission</a></nav></header><main><section><p class="eyebrow">PAGE RETIRÉE</p><h1>Cette page n’est plus proposée.</h1><p>Retrouvez nos services de création de marque et nos vêtements corporatifs personnalisés sans minimum.</p><p><a class="button" href="/services">Découvrir nos services</a></p><p><a href="/vetements-corporatifs">Vêtements corporatifs sans minimum</a> · <a href="/">Retour à l’accueil</a></p></section></main><footer class="site-footer"><span>Évolution PME — Créateur de marques.</span></footer><script src="/assets/navigation.js?v=20261207-marque" defer></script></body></html>`;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Ces anciens services sont retirés : indiquer leur disparition aux moteurs et aux visiteurs.
+    if (/^\/(?:tenue-de-livres|evoot)(?:\.html)?\/?$/i.test(url.pathname)) {
+      return new Response(request.method === 'HEAD' ? null : retiredServicePage, {
+        status: 410,
+        headers: {'content-type':'text/html; charset=utf-8','x-robots-tag':'noindex, follow','cache-control':'public, max-age=300'}
+      });
+    }
     if (['hubert-cartes-numeriques-evopme.dadou195.workers.dev','hubert-archetype-couleurs-evopme.dadou195.workers.dev'].includes(url.hostname)){
       if (url.pathname==='/api/cms/digital-cards') return Response.json({error:'Enregistre le brouillon de test dans ton navigateur.'},{status:401,headers:{'cache-control':'no-store'}});
       if (url.pathname.startsWith('/api/cartes/')||url.pathname.startsWith('/carte/')) return new Response('Les cartes de test ne sont pas publiées.',{status:404,headers:{'cache-control':'no-store'}});

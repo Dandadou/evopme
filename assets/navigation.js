@@ -39,6 +39,8 @@
 (() => {
   const header=document.querySelector('header'),nav=header?.querySelector('nav');
   if(!nav)return;
+  // Garder le service ou l’ancre déjà prévus par la page dans son bouton de soumission.
+  const quoteHref=nav.querySelector('a[href="/soumission"],a[href^="/soumission?"],a[href="#formulaire"]')?.getAttribute('href')||'/soumission';
   // Navigation commune à toutes les pages du site.
   nav.classList.add('evopme-nav');
   nav.id='navigation-principale';
@@ -51,12 +53,12 @@
   };
   const link=(label,href,cls)=>{const a=document.createElement('a');a.textContent=label;a.href=href;if(cls)a.className=cls;return a};
   nav.replaceChildren(
-    group('Nos services',[['Tous nos services','/services'],['Vêtements corporatifs','/vetements-corporatifs'],['Produits promotionnels','/catalogues?categorie=produits'],['Graphisme et image de marque','/services'],['Formations','/formations'],['Accompagnement','/accompagnement-entreprise']]),
-    link('Tenue de livres','/tenue-de-livres','nav-bookkeeping'),
+    group('Création de marque',[['Tous nos services','/services'],['Logo et identité visuelle','/services#creation-marque'],['Créateur de logo','/createur-logo'],['Produits promotionnels','/catalogues?categorie=produits']]),
+    link('Vêtements sans minimum','/vetements-corporatifs','nav-textile'),
     group('Catalogues',[['Tous les catalogues','/catalogues'],['Vêtements','/catalogues?categorie=vetements'],['Produits promotionnels','/catalogues?categorie=produits']]),
-    group('À propos',[['Notre entreprise','/a-propos'],['Études de cas','/etudes-de-cas'],['Nous joindre','/#contact']]),
+    group('À propos',[['Notre entreprise','/a-propos'],['Études de cas','/etudes-de-cas'],['Formations','/formations'],['Accompagnement','/accompagnement-entreprise'],['Nous joindre','/#contact']]),
     group('Espace client',[['Portail client','https://portail.evolutionpme.ca'],['Payer une facture','/paiement']]),
-    link('Demander une soumission','/soumission','pill nav-quote')
+    link('Demander une soumission',quoteHref,'pill nav-quote')
   );
   const button=document.createElement('button');button.className='menu-toggle';button.type='button';
   button.setAttribute('aria-label','Ouvrir le menu');button.setAttribute('aria-controls',nav.id);
