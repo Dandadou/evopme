@@ -51,12 +51,12 @@
   };
   const link=(label,href,cls)=>{const a=document.createElement('a');a.textContent=label;a.href=href;if(cls)a.className=cls;return a};
   nav.replaceChildren(
-    group('Nos services',[['Tous nos services','/services.html'],['Vêtements corporatifs','/services.html'],['Produits promotionnels','/catalogues.html?categorie=produits'],['Graphisme et image de marque','/services.html'],['Formations','/formations.html'],['Accompagnement','/accompagnement-entreprise.html']]),
-    link('Tenue de livres','/tenue-de-livres.html','nav-bookkeeping'),
-    group('Catalogues',[['Tous les catalogues','/catalogues.html'],['Vêtements','/catalogues.html?categorie=vetements'],['Produits promotionnels','/catalogues.html?categorie=produits']]),
-    group('À propos',[['Notre entreprise','/a-propos.html'],['Études de cas','/etudes-de-cas.html'],['Nous joindre','/#contact']]),
-    group('Espace client',[['Portail client','https://portail.evolutionpme.ca'],['Payer une facture','/paiement.html']]),
-    link('Demander une soumission','/soumission.html','pill nav-quote')
+    group('Nos services',[['Tous nos services','/services'],['Vêtements corporatifs','/vetements-corporatifs'],['Produits promotionnels','/catalogues?categorie=produits'],['Graphisme et image de marque','/services'],['Formations','/formations'],['Accompagnement','/accompagnement-entreprise']]),
+    link('Tenue de livres','/tenue-de-livres','nav-bookkeeping'),
+    group('Catalogues',[['Tous les catalogues','/catalogues'],['Vêtements','/catalogues?categorie=vetements'],['Produits promotionnels','/catalogues?categorie=produits']]),
+    group('À propos',[['Notre entreprise','/a-propos'],['Études de cas','/etudes-de-cas'],['Nous joindre','/#contact']]),
+    group('Espace client',[['Portail client','https://portail.evolutionpme.ca'],['Payer une facture','/paiement']]),
+    link('Demander une soumission','/soumission','pill nav-quote')
   );
   const button=document.createElement('button');button.className='menu-toggle';button.type='button';
   button.setAttribute('aria-label','Ouvrir le menu');button.setAttribute('aria-controls',nav.id);

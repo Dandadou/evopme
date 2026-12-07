@@ -2,9 +2,20 @@
  document.querySelectorAll('[data-accueil-photo]').forEach(slot=>{
   const key=slot.dataset.accueilPhoto;
   const path=content[key+'.image']?.value;
+  if(typeof path==='string'&&!path.trim()){
+   slot.replaceChildren();slot.setAttribute('aria-hidden','true');return;
+  }
   if(typeof path!=='string'||!/^\/media\/sites\/\d+\/home\/[a-f0-9-]{36}\.(jpg|png|webp|gif|avif)$/.test(path))return;
+  const current=slot.querySelector('img');
+  if(current?.getAttribute('src')===path){
+   if(typeof content[key+'.alt']?.value==='string')current.alt=content[key+'.alt'].value;
+   slot.removeAttribute('aria-hidden');
+   return;
+  }
   const img=document.createElement('img'); img.alt=content[key+'.alt']?.value||'';
   img.decoding='async';
+  img.loading=key==='home.showcase.main'?'eager':'lazy';
+  if(key==='home.showcase.main')img.fetchPriority='high';
   img.addEventListener('load',()=>{slot.replaceChildren(img);slot.removeAttribute('aria-hidden');},{once:true});
   img.src=path;
  });

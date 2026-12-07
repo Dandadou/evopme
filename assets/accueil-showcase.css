@@ -22,7 +22,8 @@
 .accueil-copy a{display:inline-block;margin-top:12px;color:#ffad55;font-size:.90rem;font-weight:750}
 .accueil-banner{margin-top:25px;background:var(--accueil-orange);color:#211810}
 .accueil-banner-title{padding:12px 0 8px;font-size:clamp(1.17rem,2.65vw,2.25rem);font-weight:850;letter-spacing:-.035em;line-height:1.12;overflow-wrap:anywhere}
-.accueil-banner-title p{margin:0;color:inherit}
+.accueil-banner-title h1{font:inherit;letter-spacing:inherit;line-height:inherit;margin:0;color:inherit}
+.accueil-banner-title .accueil-region{font-size:clamp(.88rem,1.4vw,1rem);font-weight:650;line-height:1.45;letter-spacing:0;margin:7px 0 2px;color:inherit}
 .accueil-moving{display:flex;align-items:center;gap:14px;padding:8px 0 11px;border-top:1px solid #51311170}
 .accueil-clip{min-width:0;flex:1;overflow:hidden}
 .accueil-track{display:flex;gap:54px;width:max-content;font-size:.79rem;letter-spacing:.10em;text-transform:uppercase;font-weight:850}
