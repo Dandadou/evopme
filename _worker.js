@@ -4,7 +4,7 @@ import { handleCms, getPublicCmsContent, getPublicHeyzineCatalogues, getCmsMedia
 import { handlePayments } from './functions/api/payments.js';
 import { handleWorkshop } from './functions/api/workshops.js';
 import { onRequestGet as getVitrine } from './functions/api/vitrine.js';
-import { handleLogoAnalyse } from './functions/api/logo.js';
+import { handleLogoAnalyse, handleLogoImage } from './functions/api/logo.js';
 
 const retiredServicePage = `<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Page retirée | Évolution PME</title><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/studio.css?v=20261207-orange2">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
@@ -47,6 +47,7 @@ export default {
     if (url.pathname === '/api/content' && request.method === 'GET') return getPublicCmsContent(env,url.hostname);
     if (url.pathname === '/api/vitrine' && request.method === 'GET') return getVitrine({request,env});
     if (url.pathname === '/api/logo/analyser') return handleLogoAnalyse(request, env);
+    if (url.pathname === '/api/logo/image') return handleLogoImage(request, env);
     if (url.pathname.startsWith('/api/workshops/')) return handleWorkshop(request, env);
     if (url.pathname.startsWith('/api/payments/')) return handlePayments(request, env);
     if (url.pathname.startsWith('/api/cms/')) return handleCms(request, env);
