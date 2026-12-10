@@ -30,15 +30,8 @@ try{
     const extras=[['name',details.name],['phone',details.phone],['email',details.email],['company',details.company],['job_title',details.title]]
       .filter(([,value])=>value).map(([key,value])=>'S.'+key+'='+encodeURIComponent(value));
     contact.href='intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;'+extras.join(';')+';S.browser_fallback_url='+encodeURIComponent(new URL(vcfUrl,location.href).href)+';end';
-    contact.textContent='Ouvrir la fiche de contact';
-    const fallback=document.createElement('a');
-    fallback.className='dc__button dc__public-contact-fallback';
-    fallback.href=vcfUrl;
-    fallback.textContent='Télécharger la fiche (.vcf)';
-    const note=document.createElement('p');
-    note.className='dc__contact-note';
-    note.textContent='Si la fiche ne s’ouvre pas, utilisez le fichier .vcf et ouvrez-le avec Contacts. Vous confirmez toujours l’enregistrement.';
-    root.prepend(contact,fallback,note);
+    contact.textContent='Ajouter aux contacts';
+    root.prepend(contact);
   }else{
     contact.href=vcfUrl;
     contact.textContent='Ajouter aux contacts';
