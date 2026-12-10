@@ -21,9 +21,29 @@ try{
   renderCard(root,card,{contact:false});
   const contact = document.createElement('a');
   contact.className='dc__button dc__button--primary dc__public-contact';
-  contact.href='/carte/'+match[1]+'/contact.vcf';
-  contact.textContent='Ajouter aux contacts';
-  root.prepend(contact);
+  const vcfUrl='/carte/'+match[1]+'/contact.vcf';
+  const android=/Android/i.test(navigator.userAgent);
+  if(android){
+    // Chrome sur Android peut ouvrir directement l'éditeur natif de contacts.
+    // Un navigateur intégré peut refuser l'intent : le fichier vCard reste disponible.
+    const details=card.hideActions?{...card,phone:'',email:'',website:''}:card;
+    const extras=[['name',details.name],['phone',details.phone],['email',details.email],['company',details.company],['job_title',details.title]]
+      .filter(([,value])=>value).map(([key,value])=>'S.'+key+'='+encodeURIComponent(value));
+    contact.href='intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;'+extras.join(';')+';end';
+    contact.textContent='Ouvrir la fiche de contact';
+    const fallback=document.createElement('a');
+    fallback.className='dc__button dc__public-contact-fallback';
+    fallback.href=vcfUrl;
+    fallback.textContent='Télécharger la fiche (.vcf)';
+    const note=document.createElement('p');
+    note.className='dc__contact-note';
+    note.textContent='Si la fiche ne s’ouvre pas, utilisez le fichier .vcf et ouvrez-le avec Contacts. Vous confirmez toujours l’enregistrement.';
+    root.prepend(contact,fallback,note);
+  }else{
+    contact.href=vcfUrl;
+    contact.textContent='Ajouter aux contacts';
+    root.prepend(contact);
+  }
   renderProfile(root,card,{showContactDownload:false});
 }catch(error){
   name.textContent=error.message==='invalid'?'Cette carte n’est pas disponible.':'Impossible de charger la carte.';
