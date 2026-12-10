@@ -21,30 +21,11 @@ try{
   renderCard(root,card,{contact:false});
   const contact = document.createElement('a');
   contact.className='dc__button dc__button--primary dc__public-contact';
-  const vcfUrl='/carte/'+match[1]+'/contact.vcf';
-  const android=/Android/i.test(navigator.userAgent);
-  if(android){
-    // Chrome sur Android peut ouvrir directement l'éditeur natif de contacts.
-    // Certains navigateurs intégrés refusent les intents; ne jamais télécharger un fichier en silence.
-    const details=card.hideActions?{...card,phone:'',email:'',website:''}:card;
-    const extras=[['name',details.name],['phone',details.phone],['email',details.email],['company',details.company],['job_title',details.title]]
-      .filter(([,value])=>value).map(([key,value])=>'S.'+key+'='+encodeURIComponent(value));
-    contact.href='intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;'+extras.join(';')+';S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+'#contact-non-disponible')+';end';
-    contact.textContent='Ajouter aux contacts';
-    root.prepend(contact);
-  }else{
-    contact.href=vcfUrl;
-    contact.textContent='Ajouter aux contacts';
-    root.prepend(contact);
-  }
+  // Le lien vCard sert à ouvrir l'importation native sur les téléphones compatibles.
+  contact.href='/carte/'+match[1]+'/contact.vcf';
+  contact.textContent='Ajouter aux contacts';
+  root.prepend(contact);
   renderProfile(root,card,{showContactDownload:false});
-  const status=document.createElement('p');
-  status.className='dc__contact-note';
-  status.setAttribute('role','status');
-  status.hidden=location.hash!=='#contact-non-disponible';
-  status.textContent='Ce navigateur ne peut pas ouvrir directement Contacts. Ouvrez cette carte dans Chrome sur Android, puis réessayez.';
-  contact.insertAdjacentElement('afterend',status);
-  addEventListener('hashchange',()=>{status.hidden=location.hash!=='#contact-non-disponible';});
 }catch(error){
   name.textContent=error.message==='invalid'?'Cette carte n’est pas disponible.':'Impossible de charger la carte.';
 }
