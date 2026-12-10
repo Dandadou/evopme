@@ -69,8 +69,8 @@ function init(root) {
       <div class="dc__qr" data-qrcode hidden>
         <label>Destination du QR
           <select data-qr-destination>
-            <option value="contact">Ajout direct aux contacts</option>
-            <option value="card">Carte numérique</option>
+            <option value="card">Carte numérique (recommandé)</option>
+            <option value="contact">Fiche contact directe (ancien mode)</option>
           </select>
         </label>
         <p class="dc__muted" data-qr-note></p>
@@ -384,7 +384,7 @@ function init(root) {
     if(location.hostname.endsWith('.workers.dev'))note.textContent='Aperçu de test · ne pas imprimer ce QR.';
     else if(!published)note.textContent='Brouillon · ce QR fonctionnera après publication.';
     else if(direct)note.textContent='Le QR contient les coordonnées. Régénère-le si elles changent.';
-    else note.textContent='Lien public · aucun compte requis.';
+    else note.textContent='Le scan ouvre la carte numérique; le visiteur choisit ensuite « Ajouter aux contacts ». Ce QR reste valable si les coordonnées changent.';
     const payload=direct?toPublicVcard(savedCard,cardUrl):cardUrl;
     try{new window.QRCode(qrImage,{text:payload,width:320,height:320,correctLevel:window.QRCode.CorrectLevel.M});}
     catch{qrImage.textContent='QR indisponible';}
@@ -395,7 +395,7 @@ function init(root) {
     theme=Object.hasOwn(cardTemplates,card.theme)?card.theme:'';
     root.querySelector('[data-template-status]').textContent='';
     const nextSlug=saved?card.slug:'';
-    if(nextSlug!==active||(!published&&card.published))qrDestination.value='contact';
+    if(nextSlug!==active||(!published&&card.published))qrDestination.value='card';
     active=nextSlug;published=saved&&!!card.published;
     savedCard=saved?card:undefined;
     zones=(card.zones||[]).map(zone=>({...zone}));
